@@ -1,27 +1,26 @@
 package main
 
+import "fmt"
+
 type Table struct {
 	Name   string
 	Chains []Chain
 }
 
-func InitTable(name string) Table {
-	t := Table{}
+func (t *Table) InitTable() {
 	t.Name = "filter"
 
-	input := Chain{Name: "INPUT", Policy: "DROP"}
-	forward := Chain{Name: "FORWARD", Policy: "DROP"}
-	output := Chain{Name: "OUTPUT", Policy: "DROP"}
+	input := &Chain{Name: "INPUT", Policy: "DROP"}
+	forward := &Chain{Name: "FORWARD", Policy: "DROP"}
+	output := &Chain{Name: "OUTPUT", Policy: "DROP"}
 
 	t.AddChain(input)
 	t.AddChain(forward)
 	t.AddChain(output)
-
-	return t
 }
 
-func (t *Table) AddChain(ch Chain) {
-	t.Chains = append(t.Chains, ch)
+func (t *Table) AddChain(ch *Chain) {
+	t.Chains = append(t.Chains, *ch)
 }
 
 // Implemets Chains
@@ -31,8 +30,8 @@ type Chain struct {
 	Policy string
 }
 
-func (c *Chain) AddRule(rule Rule) {
-	c.Rules = append(c.Rules, rule)
+func (c *Chain) AddRule(rule *Rule) {
+	c.Rules = append(c.Rules, *rule)
 }
 
 func (c *Chain) SetPolicy(policy string) {
@@ -57,14 +56,12 @@ type Rule struct {
 	GoTo        bool
 }
 
-func InitRule(target string, prot string, src []Source, dst []Destination) Rule {
-	r := Rule{}
-	r.SetProt(target)
+func (r *Rule) InitRule(target string, prot string, src []Source, dst []Destination) {
+	r.SetTarget(target)
 	r.SetProt(prot)
 	if len(src) > 1 && len(dst) > 1 {
 		panic("Multi dst and Multi Src are not possible")
 	}
-	return r
 }
 
 func (r *Rule) SetTarget(target string) {
@@ -78,16 +75,56 @@ func (r *Rule) SetTarget(target string) {
 
 func (r *Rule) SetProt(prot string) {
 	if prot == "tcp" || prot == "udp" || prot == "icmp" {
-		r.SetProt(prot)
+		r.Prot = prot
 	} else {
 		panic("Not supported protocol")
 	}
 }
 
 type Source struct {
-	Ips []string
+	Type int // Datasource
+	Ips  []string
 }
 
 type Destination struct {
-	Ips []string
+	Type int // Datasource
+	Ips  []string
+}
+
+type IpSet struct {
+	Type     string
+	Name     string
+	SwapName string
+}
+
+func (i *IpSet) InitIpSet(t string, name string) {
+	i.SetName(name)
+	i.SetType()
+	i.setSwapName()
+}
+
+func (i *IpSet) SetName(name string) {
+	i.Name = name
+}
+
+func (i *IpSet) SetType() {
+	i.Type = "hash:net"
+}
+
+func (i *IpSet) setSwapName() {
+	i.SwapName = i.Name + "swap"
+}
+
+func main() {
+	t := Table{}
+	t.InitTable()
+	fmt.Println(t.Name, t.Chains)
+
+	r := Rule{}
+	s := []Source{}
+	d := []Destination{}
+	r.InitRule("ACCEPT", "tcp", s, d)
+	t.Chains[0].AddRule(&r)
+	fmt.Println(t.Chains[0])
+
 }
