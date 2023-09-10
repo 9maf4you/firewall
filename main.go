@@ -3,8 +3,8 @@ package main
 import (
 	"fmt"
 
-	fw "github.com/9maf4you/firewall/firewall"
 	controller "github.com/9maf4you/firewall/controller"
+	fw "github.com/9maf4you/firewall/firewall"
 )
 
 func tableTest() {
@@ -20,7 +20,9 @@ func tableTest() {
 	fmt.Println(t.Chains[0])
 }
 func main() {
-	fw.IpSet{Name: "go Go", Type: has}
-	controller.IpSetsApply()
-	
+	ipset := fw.IpSet{}
+	ipset.InitIpSet("goGo", []string{"192.168.90.117"})
+	//ipset = fw.IpSet{Name: "goGo", Members: []string{"192.168.90.117"}}
+	controller.IpSetsDestroy(&ipset)
+	controller.IpSetsApply(&ipset)
 }

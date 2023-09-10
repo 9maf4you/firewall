@@ -124,7 +124,7 @@ type IpSet struct {
 	Members  []string
 }
 
-func (i *IpSet) InitIpSet(t string, name string, members []string) {
+func (i *IpSet) InitIpSet(name string, members []string) {
 	i.SetName(name)
 	i.SetType()
 	i.setSwapName()
