@@ -54,13 +54,25 @@ type Rule struct {
 	Source      []Source
 	Destination []Destination
 	GoTo        bool
+	Matchers    []Matcher
 }
 
 func (r *Rule) InitRule(target string, prot string, src []Source, dst []Destination) {
 	r.SetTarget(target)
 	r.SetProt(prot)
+
 	if len(src) > 1 && len(dst) > 1 {
 		panic("Multi dst and Multi Src are not possible")
+	}
+
+	if len(src) == 0 {
+		ip := []string{"0.0.0.0/0"}
+		r.Source = append(r.Source, Source{Type: 0, Ips: ip})
+	}
+
+	if len(dst) == 0 {
+		ip := []string{"0.0.0.0/0"}
+		r.Destination = append(r.Destination, Destination{Type: 0, Ips: ip})
 	}
 }
 
@@ -79,6 +91,22 @@ func (r *Rule) SetProt(prot string) {
 	} else {
 		panic("Not supported protocol")
 	}
+}
+
+func (r *Rule) AddMathcer(matcher Matcher) {
+	r.Matchers = append(r.Matchers, matcher)
+}
+
+type Matcher struct {
+	Name   string
+	Key    string
+	Values []string
+}
+
+func (m *Matcher) InitMatcher(name string, key string, values []string) {
+	m.Name = name
+	m.Key = key
+	m.Values = values
 }
 
 type Source struct {
