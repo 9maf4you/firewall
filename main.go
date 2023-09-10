@@ -20,9 +20,13 @@ func tableTest() {
 	fmt.Println(t.Chains[0])
 }
 func main() {
-	ipset := fw.IpSet{}
-	ipset.InitIpSet("goGo", []string{"192.168.90.117"})
+	ipset1 := fw.IpSet{}
+	ipset2 := fw.IpSet{}
+
+	ipset1.InitIpSet("goGo", []string{"192.168.90.117"})
+	ipset2.InitIpSet("goGo", []string{"10.10.90.117"})
+
 	//ipset = fw.IpSet{Name: "goGo", Members: []string{"192.168.90.117"}}
-	controller.IpSetsDestroy(&ipset)
-	controller.IpSetsApply(&ipset)
+	controller.IpSetsApply(ipset1.Name, ipset1.Type, ipset1.Members)
+	controller.SwapIpSets(&ipset1, &ipset2)
 }
