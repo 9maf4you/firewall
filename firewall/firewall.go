@@ -1,7 +1,5 @@
 package firewall
 
-import "fmt"
-
 type Table struct {
 	Name   string
 	Chains []Chain
@@ -123,12 +121,14 @@ type IpSet struct {
 	Type     string
 	Name     string
 	SwapName string
+	Members  []string
 }
 
-func (i *IpSet) InitIpSet(t string, name string) {
+func (i *IpSet) InitIpSet(t string, name string, members []string) {
 	i.SetName(name)
 	i.SetType()
 	i.setSwapName()
+	i.Members = members
 }
 
 func (i *IpSet) SetName(name string) {
@@ -141,18 +141,4 @@ func (i *IpSet) SetType() {
 
 func (i *IpSet) setSwapName() {
 	i.SwapName = i.Name + "swap"
-}
-
-func main() {
-	t := Table{}
-	t.InitTable()
-	fmt.Println(t.Name, t.Chains)
-
-	r := Rule{}
-	s := []Source{}
-	d := []Destination{}
-	r.InitRule("ACCEPT", "tcp", s, d)
-	t.Chains[0].AddRule(&r)
-	fmt.Println(t.Chains[0])
-
 }
