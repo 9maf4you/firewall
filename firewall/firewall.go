@@ -1,16 +1,16 @@
 package firewall
 
 type Table struct {
-	Name   string
-	Chains []Chain
+	Name   string  `json:"name"`
+	Chains []Chain `json:"chains"`
 }
 
 func (t *Table) InitTable() {
 	t.Name = "filter"
 
-	input := &Chain{Name: "INPUT", Policy: "DROP"}
-	forward := &Chain{Name: "FORWARD", Policy: "DROP"}
-	output := &Chain{Name: "OUTPUT", Policy: "DROP"}
+	input := &Chain{Name: "INPUT", Policy: "DROP", Rules: []Rule{}}
+	forward := &Chain{Name: "FORWARD", Policy: "DROP", Rules: []Rule{}}
+	output := &Chain{Name: "OUTPUT", Policy: "DROP", Rules: []Rule{}}
 
 	t.AddChain(input)
 	t.AddChain(forward)
@@ -23,9 +23,9 @@ func (t *Table) AddChain(ch *Chain) {
 
 // Implemets Chains
 type Chain struct {
-	Name   string
-	Rules  []Rule
-	Policy string
+	Name   string `json:"name"`
+	Rules  []Rule `json:"rules"`
+	Policy string `json:"policy"`
 }
 
 func (c *Chain) AddRule(rule *Rule) {
@@ -46,13 +46,13 @@ func (c *Chain) IsBuiltIn() bool {
 
 // Implements rules
 type Rule struct {
-	Target      string
-	Prot        string
-	Opt         int
-	Source      []Source
-	Destination []Destination
-	GoTo        bool
-	Matchers    []Matcher
+	Target      string        `json:"target"`
+	Prot        string        `json:"prot"`
+	Opt         int           `json:"opt"`
+	Source      []Source      `json:"source"`
+	Destination []Destination `json:"destination"`
+	GoTo        bool          `json:"goto"`
+	Matchers    []Matcher     `json:"matchers"`
 }
 
 func (r *Rule) InitRule(target string, prot string, src []Source, dst []Destination) {

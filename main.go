@@ -5,6 +5,7 @@ import (
 
 	controller "github.com/9maf4you/firewall/controller"
 	fw "github.com/9maf4you/firewall/firewall"
+	"github.com/9maf4you/firewall/server"
 )
 
 func tableTest() {
@@ -29,4 +30,11 @@ func main() {
 	//ipset = fw.IpSet{Name: "goGo", Members: []string{"192.168.90.117"}}
 	controller.IpSetsApply(ipset1.Name, ipset1.Type, ipset1.Members)
 	controller.SwapIpSets(&ipset1, &ipset2)
+	t1 := fw.Table{}
+	t2 := fw.Table{}
+	t1.InitTable()
+	t2.InitTable()
+	server.ToJson()
+	fmt.Println(server.AddrToFqdn("81.19.82.2"))
+
 }
