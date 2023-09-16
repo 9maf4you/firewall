@@ -73,9 +73,13 @@ func GetRulesByDest() {
 
 	err := DB.Debug().Preload("Source").Preload("Destination").Table("rules").Select("rules.id", "rules.target", "rules.prot", "sources.value", "destinations.value").
 		Joins("left JOIN  sources ON sources.rule_id == rules.id").
-		Joins("JOIN destinations ON destinations.rule_id == rules.id").Find(&rules).Error
+		Joins("JOIN destinations ON destinations.rule_id == rules.id").Where("destinations.value = ?", "destgrp-1").Find(&rules)
 	fmt.Println(err)
-	fmt.Println(rules, len(rules))
+	//fmt.Println(rules, len(rules))
+	for _, rule := range rules {
+		fmt.Println(rule.ID, rule.Target, rule.Source[0].Value, rule.Source[1].Value, rule.Destination[0].Value, rule.Prot)
+	}
+
 	//select rules.id, sources.value, destinations.value, rules.target from rules
 	//JOIN sources ON sources.rule_id == rules.id
 	//JOIN destinations ON destinations.rule_id == rules.id
