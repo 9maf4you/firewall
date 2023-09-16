@@ -8,7 +8,7 @@ import (
 )
 
 var (
-	Connect *gorm.DB
+	DB *gorm.DB
 )
 
 type Table struct {
@@ -51,15 +51,34 @@ func CreateRule() {
 	dsts := []Destination{}
 	dsts = append(dsts, Destination{DataSource: 1, Type: 1, Value: "destgrp-1"})
 
-	res := Connect.Create(&Rule{Source: srcs, Destination: dsts, Target: "DROP", Prot: "tcp"})
+	res := DB.Create(&Rule{Source: srcs, Destination: dsts, Target: "DROP", Prot: "tcp"})
 	fmt.Println(res.Error)
 
 }
 
 func GetRulesById(id int) {
 	var rule Rule
-	Connect.First(&rule, id)
+	DB.First(&rule, id)
 	fmt.Println(rule)
+}
+
+func GetRulesByDest() {
+	//d := Destination{}
+	//DB.Where("Value = ?", "destgrp-1").Find(&d)
+	//fmt.Println(d)
+	rules := []Rule{}
+	//db.Table("employee").Select("department.id, employee.department_id, employeeContact.employee_id").
+	//Joins("JOIN department on department.id = employee.department_id").
+	//Joins("JOIN employeeContact on employeeContact.id = employee.id").Find(&results).Error
+
+	err := DB.Debug().Preload("Source").Preload("Destination").Table("rules").Select("rules.id", "rules.target", "rules.prot", "sources.value", "destinations.value").
+		Joins("left JOIN  sources ON sources.rule_id == rules.id").
+		Joins("JOIN destinations ON destinations.rule_id == rules.id").Find(&rules).Error
+	fmt.Println(err)
+	fmt.Println(rules, len(rules))
+	//select rules.id, sources.value, destinations.value, rules.target from rules
+	//JOIN sources ON sources.rule_id == rules.id
+	//JOIN destinations ON destinations.rule_id == rules.id
 }
 
 func init() {
@@ -71,6 +90,6 @@ func init() {
 	db.AutoMigrate(&Destination{})
 	db.AutoMigrate(&Rule{})
 
-	Connect = db
+	DB = db
 
 }

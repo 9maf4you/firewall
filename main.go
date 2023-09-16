@@ -41,8 +41,9 @@ func old() {
 }
 
 func main() {
-	databases.CreateRule()
-	databases.GetRulesById(1)
+	//databases.CreateRule()
+	//databases.GetRulesById(2)
 	//databases.Pgt()
+	databases.GetRulesByDest()
 	//view.Http()
 }
