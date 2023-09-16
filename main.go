@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	controller "github.com/9maf4you/firewall/controller"
+	"github.com/9maf4you/firewall/databases"
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/9maf4you/firewall/server"
 )
@@ -20,7 +21,7 @@ func tableTest() {
 	t.Chains[0].AddRule(&r)
 	fmt.Println(t.Chains[0])
 }
-func main() {
+func old() {
 	ipset1 := fw.IpSet{}
 	ipset2 := fw.IpSet{}
 
@@ -34,7 +35,14 @@ func main() {
 	t2 := fw.Table{}
 	t1.InitTable()
 	t2.InitTable()
-	server.ToJson()
+	server.Server()
 	fmt.Println(server.AddrToFqdn("81.19.82.2"))
 
+}
+
+func main() {
+	databases.CreateRule()
+	databases.GetRulesById(1)
+	//databases.Pgt()
+	//view.Http()
 }

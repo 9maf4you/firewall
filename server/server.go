@@ -1,12 +1,9 @@
 package server
 
 import (
-	"encoding/json"
-	"fmt"
 	"net"
 
 	fw "github.com/9maf4you/firewall/firewall"
-	"github.com/sirupsen/logrus"
 )
 
 func AddrToFqdn(addr string) ([]string, error) {
@@ -33,13 +30,8 @@ func GetRules(entity string) {
 
 }
 
-func ToJson() {
+func Server(addr ...string) fw.Table {
 	t := fw.Table{}
 	t.InitTable()
-	d, err := json.Marshal(t)
-	if err != nil {
-		logrus.Error(err)
-	} else {
-		fmt.Println(string(d))
-	}
+	return t
 }
