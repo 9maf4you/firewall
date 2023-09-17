@@ -1,57 +1,43 @@
 package datasources
 
 import (
-	"fmt"
 	"net"
-	"sync"
+	"time"
 
 	"github.com/sirupsen/logrus"
 )
-
-var wg sync.WaitGroup
 
 /*
 Represents Low level resolver.
 Resolves fqdns to ip-address
 */
-func resolve(host string, address chan string) {
-
-	//defer close(address)
-	logrus.Infof("Resolving host %s", host)
+func resolve(host string, result chan string) {
+	logrus.Debugf("Resolving host %s", host)
 	ips, err := net.LookupHost(host)
 	if err != nil {
-		//logrus.Infof("Host %s could not be resolved: %s", host, err)
+		logrus.Warnf("Host %s could not be resolved: %s", host, err)
 	} else {
 		for _, ip := range ips {
-			logrus.Infof("Host %s has an address: %s ", host, ip)
-			address <- ip
-			//strings(ip)
-			//logrus.Infof("After channel")
+			logrus.Debugf("Host %s has an address: %s ", host, ip)
+			result <- ip
 		}
 	}
-	wg.Done()
-	logrus.Warn("Exited from go")
 }
 
 func HostLookup(hosts []string) ([]string, error) {
-	wg.Add(len(hosts) + 1)
-	logrus.Errorf("Hosts %d", len(hosts))
-	result := []string{}
-	address := make(chan string)
+	result := make(chan string, 4)
+	output := []string{}
 
-	logrus.Info("HostLookup")
-	for i, host := range hosts {
-		go resolve(host, address)
-		fmt.Println("Tasks", i)
+	for _, fqdn := range hosts {
+		go resolve(fqdn, result)
+		logrus.Infof("Adds %s into a queue to resolve", fqdn)
 	}
-
-	for val := range address {
-		logrus.Infof("Main %s", val)
-		result = append(result, <-address)
+	for {
+		select {
+		case val := <-result:
+			output = append(output, val)
+		case <-time.After(time.Second * 1):
+			return output, nil
+		}
 	}
-
-	wg.Wait()
-
-	fmt.Println(result)
-	return result, nil
 }

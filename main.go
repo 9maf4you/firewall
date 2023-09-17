@@ -45,7 +45,7 @@ func main() {
 	//databases.GetRulesById(2)
 	//databases.Pgt()
 	//databases.GetRulesByDest()
-	n := []string{"rambler-co.ru"}
+	n := []string{"rambler-co.ru", "google.com", "ya.ru"}
 	fmt.Println(datasources.HostLookup(n))
 	//view.Http()
 }
