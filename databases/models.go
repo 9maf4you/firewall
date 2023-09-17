@@ -56,10 +56,10 @@ func CreateRule() {
 
 }
 
-func GetRulesById(id int) {
+func GetRulesById(id int) (Rule, error) {
 	var rule Rule
-	DB.First(&rule, id)
-	fmt.Println(rule)
+	err := DB.First(&rule, id).Error
+	return rule, err
 }
 
 func GetRulesByDest() {

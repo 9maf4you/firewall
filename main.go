@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	controller "github.com/9maf4you/firewall/controller"
-	"github.com/9maf4you/firewall/databases"
+	"github.com/9maf4you/firewall/datasources"
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/9maf4you/firewall/server"
 )
@@ -44,6 +44,8 @@ func main() {
 	//databases.CreateRule()
 	//databases.GetRulesById(2)
 	//databases.Pgt()
-	databases.GetRulesByDest()
+	//databases.GetRulesByDest()
+	n := []string{"rambler-co.ru"}
+	fmt.Println(datasources.HostLookup(n))
 	//view.Http()
 }
