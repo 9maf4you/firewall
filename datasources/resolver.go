@@ -33,22 +33,10 @@ func resolve(host string, address chan string) {
 	logrus.Warn("Exited from go")
 }
 
-func readResolve(result *[]string, address chan string) {
-	defer wg.Done()
-	res := *result
-	logrus.Info("readResolve")
-	for val := range address {
-		logrus.Errorf("Reader %s", val)
-		res = append(res, <-address)
-	}
-	result = &res
-
-}
-
-func HostLookup(hosts []string) (*[]string, error) {
+func HostLookup(hosts []string) ([]string, error) {
 	wg.Add(len(hosts) + 1)
 	logrus.Errorf("Hosts %d", len(hosts))
-	result := &[]string{}
+	result := []string{}
 	address := make(chan string)
 
 	logrus.Info("HostLookup")
@@ -57,14 +45,12 @@ func HostLookup(hosts []string) (*[]string, error) {
 		fmt.Println("Tasks", i)
 	}
 
-	go readResolve(result, address)
-	/*for val := range address {
+	for val := range address {
 		logrus.Infof("Main %s", val)
 		result = append(result, <-address)
 	}
-	*/
+
 	wg.Wait()
-	//result = append(result, <-address)
 
 	fmt.Println(result)
 	return result, nil
