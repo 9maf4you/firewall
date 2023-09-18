@@ -1,16 +1,27 @@
 package firewall
 
+import "gorm.io/gorm"
+
+const (
+	INPUT   = "INPUT"
+	FORWARD = "FORWARD"
+	OUTPUT  = "OUTPUT"
+	DROP    = "DROP"
+	ACCEPT  = "ACCEPT"
+)
+
 type Table struct {
 	Name   string  `json:"name"`
 	Chains []Chain `json:"chains"`
 }
 
 func (t *Table) InitTable() {
+
 	t.Name = "filter"
 
-	input := &Chain{Name: "INPUT", Policy: "DROP", Rules: []Rule{}}
-	forward := &Chain{Name: "FORWARD", Policy: "DROP", Rules: []Rule{}}
-	output := &Chain{Name: "OUTPUT", Policy: "DROP", Rules: []Rule{}}
+	input := &Chain{Name: INPUT, Policy: DROP, Rules: []Rule{}}
+	forward := &Chain{Name: FORWARD, Policy: DROP, Rules: []Rule{}}
+	output := &Chain{Name: OUTPUT, Policy: DROP, Rules: []Rule{}}
 
 	t.AddChain(input)
 	t.AddChain(forward)
@@ -37,8 +48,7 @@ func (c *Chain) SetPolicy(policy string) {
 }
 
 func (c *Chain) IsBuiltIn() bool {
-	builtin := map[string]int{"INPUT": 0, "FORWARD": 1, "OUTPUT": 2}
-	if builtin[c.Name] == 0 && builtin[c.Name] == 1 && builtin[c.Name] == 2 {
+	if c.Name == INPUT && c.Name == FORWARD && c.Name == OUTPUT {
 		return true
 	}
 	return false
@@ -46,16 +56,22 @@ func (c *Chain) IsBuiltIn() bool {
 
 // Implements rules
 type Rule struct {
+	gorm.Model
+	ID          uint          `gorm:"primary_key"`
 	Target      string        `json:"target"`
 	Prot        string        `json:"prot"`
 	Opt         int           `json:"opt"`
-	Source      []Source      `json:"source"`
-	Destination []Destination `json:"destination"`
+	Source      []Source      `json:"source" gorm:"ForeignKey:RuleID"`
+	Destination []Destination `json:"destination" gorm:"ForeignKey:RuleID"`
 	GoTo        bool          `json:"goto"`
-	Matchers    []Matcher     `json:"matchers"`
+	Matchers    []Matcher     `json:"matchers" gorm:"ForeignKey:RuleID"`
 }
 
-func (r *Rule) InitRule(target string, prot string, src []Source, dst []Destination) {
+func (r *Rule) InitRule(target string,
+	prot string,
+	src []Source,
+	dst []Destination,
+	matcher []Matcher) {
 	r.SetTarget(target)
 	r.SetProt(prot)
 
@@ -63,14 +79,8 @@ func (r *Rule) InitRule(target string, prot string, src []Source, dst []Destinat
 		panic("Multi dst and Multi Src are not possible")
 	}
 
-	if len(src) == 0 {
-		ip := []string{"0.0.0.0/0"}
-		r.Source = append(r.Source, Source{Type: 0, Ips: ip})
-	}
-
-	if len(dst) == 0 {
-		ip := []string{"0.0.0.0/0"}
-		r.Destination = append(r.Destination, Destination{Type: 0, Ips: ip})
+	if len(src) == 0 && len(dst) == 0 {
+		panic("Empty src is not supported")
 	}
 }
 
@@ -96,25 +106,48 @@ func (r *Rule) AddMathcer(matcher Matcher) {
 }
 
 type Matcher struct {
+	gorm.Model
+	ID     uint `gorm:"primary_key"`
+	RuleID uint
 	Name   string
 	Key    string
-	Values []string
+	Values string
 }
 
-func (m *Matcher) InitMatcher(name string, key string, values []string) {
+func (m *Matcher) InitMatcher(name string, key string, values string) {
 	m.Name = name
 	m.Key = key
 	m.Values = values
 }
 
 type Source struct {
-	Type int // Datasource
-	Ips  []string
+	gorm.Model
+	ID         uint `gorm:"primary_key"`
+	RuleID     uint
+	DataSource int
+	Type       int //ip, network, vlan, group, tags, etc
+	Value      string
+}
+
+func (s *Source) InitSource(ds int, stype int, value string) {
+	s.DataSource = ds
+	s.Type = stype
+	s.Value = value
 }
 
 type Destination struct {
-	Type int // Datasource
-	Ips  []string
+	gorm.Model
+	ID         uint `gorm:"primary_key"`
+	RuleID     uint
+	DataSource int
+	Type       int //ip, network, vlan, group, tags, etc
+	Value      string
+}
+
+func (d *Destination) InitDestination(ds int, dtype int, value string) {
+	d.DataSource = ds
+	d.Type = dtype
+	d.Value = value
 }
 
 type IpSet struct {

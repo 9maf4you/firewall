@@ -3,6 +3,8 @@ package databases
 import (
 	"fmt"
 
+	fw "github.com/9maf4you/firewall/firewall"
+	"github.com/sirupsen/logrus"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
@@ -11,53 +13,17 @@ var (
 	DB *gorm.DB
 )
 
-type Table struct {
-	ID     int
-	Input  int
-	Output int
+func CreateRule(rule fw.Rule) {
+	res := DB.Create(&rule)
+	if res.Error != nil {
+		logrus.Errorf("Adding to DB %s", res.Error)
+	} else {
+		logrus.Info("Rules added")
+	}
 }
 
-type Source struct {
-	gorm.Model
-	RuleID     uint
-	DataSource int
-	Type       int //ip, network, vlan, group, tags, etc
-	Value      string
-}
-
-type Destination struct {
-	gorm.Model
-	RuleID     uint
-	DataSource int
-	Type       int //ip, network, vlan, group, tags, etc
-	Value      string
-}
-
-type Rule struct {
-	gorm.Model
-	ID          uint `gorm:"primary_key"`
-	Target      string
-	Source      []Source      `gorm:"ForeignKey:RuleID"`
-	Destination []Destination `gorm:"ForeignKey:RuleID"`
-	Prot        string
-	Opt         int
-}
-
-func CreateRule() {
-	srcs := []Source{}
-	srcs = append(srcs, Source{DataSource: 1, Type: 1, Value: "groupname"})
-	srcs = append(srcs, Source{DataSource: 1, Type: 1, Value: "groupname2"})
-
-	dsts := []Destination{}
-	dsts = append(dsts, Destination{DataSource: 1, Type: 1, Value: "destgrp-1"})
-
-	res := DB.Create(&Rule{Source: srcs, Destination: dsts, Target: "DROP", Prot: "tcp"})
-	fmt.Println(res.Error)
-
-}
-
-func GetRulesById(id int) (Rule, error) {
-	var rule Rule
+func GetRulesById(id int) (fw.Rule, error) {
+	var rule fw.Rule
 	err := DB.First(&rule, id).Error
 	return rule, err
 }
@@ -66,7 +32,7 @@ func GetRulesByDest() {
 	//d := Destination{}
 	//DB.Where("Value = ?", "destgrp-1").Find(&d)
 	//fmt.Println(d)
-	rules := []Rule{}
+	rules := []fw.Rule{}
 	//db.Table("employee").Select("department.id, employee.department_id, employeeContact.employee_id").
 	//Joins("JOIN department on department.id = employee.department_id").
 	//Joins("JOIN employeeContact on employeeContact.id = employee.id").Find(&results).Error
@@ -90,9 +56,10 @@ func init() {
 	if err != nil {
 		panic("failed to connect database")
 	}
-	db.AutoMigrate(&Source{})
-	db.AutoMigrate(&Destination{})
-	db.AutoMigrate(&Rule{})
+	db.AutoMigrate(&fw.Source{})
+	db.AutoMigrate(&fw.Destination{})
+	db.AutoMigrate(&fw.Rule{})
+	db.AutoMigrate(&fw.Matcher{})
 
 	DB = db
 

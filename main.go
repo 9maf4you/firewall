@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	controller "github.com/9maf4you/firewall/controller"
-	"github.com/9maf4you/firewall/datasources"
+	"github.com/9maf4you/firewall/databases"
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/9maf4you/firewall/server"
 )
@@ -15,9 +15,7 @@ func tableTest() {
 	fmt.Println(t.Name, t.Chains)
 
 	r := fw.Rule{}
-	s := []fw.Source{}
-	d := []fw.Destination{}
-	r.InitRule("ACCEPT", "tcp", s, d)
+	r.InitRule("ACCEPT", "tcp", []fw.Source{}, []fw.Destination{})
 	t.Chains[0].AddRule(&r)
 	fmt.Println(t.Chains[0])
 }
@@ -41,12 +39,29 @@ func old() {
 }
 
 func main() {
-	//databases.CreateRule()
+	r := fw.Rule{}
+	s := fw.Source{}
+	d := fw.Destination{}
+	s.InitSource(1, 1, "src1")
+	d.InitDestination(1, 1, "dst1")
+	srcs := []fw.Source{}
+	srcs = append(srcs, s)
+	dsts := []fw.Destination{}
+	dsts = append(dsts, d)
+
+	r.InitRule(
+		fw.ACCEPT,
+		"tcp",
+		srcs,
+		dsts,
+		[]fw.Matcher{},
+	)
+	databases.CreateRule(r)
 	//databases.GetRulesById(2)
 	//databases.Pgt()
 	//databases.GetRulesByDest()
 	//n := []string{"rambler-co.ru", "google.com", "ya.ru"}
 	//fmt.Println(datasources.HostLookup(n))
-	datasources.NetBox()
+	//datasources.NetBox()
 	//view.Http()
 }
