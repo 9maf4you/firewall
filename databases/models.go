@@ -30,6 +30,10 @@ func GetRulesById(id uint) (fw.Rule, error) {
 	return rule, err
 }
 
+func DeleteRuleById(id uint) error {
+	return DB.Debug().Where("id = ?", id).Delete(&fw.Rule{}).Error
+}
+
 func GetRulesByDest() {
 	//d := Destination{}
 	//DB.Where("Value = ?", "destgrp-1").Find(&d)

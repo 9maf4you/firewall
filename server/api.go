@@ -35,10 +35,23 @@ func GetRuleByID(c *fiber.Ctx) error {
 	return c.JSON(rule)
 }
 
+func DeleteRuleByID(c *fiber.Ctx) error {
+	param := struct {
+		ID uint `params:"id"`
+	}{}
+	c.ParamsParser(&param)
+	err := databases.DeleteRuleById(param.ID)
+	if err != nil {
+		return c.SendStatus(404)
+	}
+	return c.SendStatus(200)
+}
+
 func Api() {
 	app := fiber.New()
 
 	app.Post("/api/v1/rule", AddRule)
 	app.Get("/api/v1/rule/:id", GetRuleByID)
+	app.Delete("/api/v1/rule/:id", DeleteRuleByID)
 	app.Listen(":8080")
 }
