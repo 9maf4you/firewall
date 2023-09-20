@@ -1,0 +1,9 @@
+{
+  "target": "DROP",
+  "prot": "tcp",
+  "opt": 0,
+  "source": null,
+  "destination": null,
+  "goto": false,
+  "matchers": null
+}

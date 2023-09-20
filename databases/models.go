@@ -22,9 +22,11 @@ func CreateRule(rule fw.Rule) {
 	}
 }
 
-func GetRulesById(id int) (fw.Rule, error) {
+func GetRulesById(id uint) (fw.Rule, error) {
+	logrus.Infof("ID %d", id)
 	var rule fw.Rule
-	err := DB.First(&rule, id).Error
+	err := DB.Debug().First(&rule, id).Error
+	logrus.Info(rule)
 	return rule, err
 }
 

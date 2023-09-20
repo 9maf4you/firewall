@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	controller "github.com/9maf4you/firewall/controller"
-	"github.com/9maf4you/firewall/databases"
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/9maf4you/firewall/server"
 )
@@ -15,7 +14,7 @@ func tableTest() {
 	fmt.Println(t.Name, t.Chains)
 
 	r := fw.Rule{}
-	r.InitRule("ACCEPT", "tcp", []fw.Source{}, []fw.Destination{})
+	r.InitRule("ACCEPT", "tcp", []fw.Source{}, []fw.Destination{}, []fw.Matcher{})
 	t.Chains[0].AddRule(&r)
 	fmt.Println(t.Chains[0])
 }
@@ -56,7 +55,7 @@ func main() {
 		dsts,
 		[]fw.Matcher{},
 	)
-	databases.CreateRule(r)
+	//databases.CreateRule(r)
 	//databases.GetRulesById(2)
 	//databases.Pgt()
 	//databases.GetRulesByDest()
@@ -64,4 +63,5 @@ func main() {
 	//fmt.Println(datasources.HostLookup(n))
 	//datasources.NetBox()
 	//view.Http()
+	server.Api()
 }
