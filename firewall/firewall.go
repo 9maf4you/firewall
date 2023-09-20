@@ -124,9 +124,9 @@ type Source struct {
 	gorm.Model
 	ID         uint `gorm:"primary_key"`
 	RuleID     uint
-	DataSource int
-	Type       int //ip, network, vlan, group, tags, etc
-	Value      string
+	DataSource int    `json:"ds"`
+	Type       int    `json:"type"` //ip, network, vlan, group, tags, etc
+	Value      string `json:"name"`
 }
 
 func (s *Source) InitSource(ds int, stype int, value string) {
@@ -139,9 +139,9 @@ type Destination struct {
 	gorm.Model
 	ID         uint `gorm:"primary_key"`
 	RuleID     uint
-	DataSource int
-	Type       int //ip, network, vlan, group, tags, etc
-	Value      string
+	DataSource int    `json:"ds"`
+	Type       int    `json:"type"` //ip, network, vlan, group, tags, etc
+	Value      string `json:"name"`
 }
 
 func (d *Destination) InitDestination(ds int, dtype int, value string) {

@@ -2,7 +2,12 @@
   "target": "DROP",
   "prot": "tcp",
   "opt": 0,
-  "source": null,
+  "source": [{
+    "type": 1,
+    "ds": 1,
+    "name": "src1"
+  }
+],
   "destination": null,
   "goto": false,
   "matchers": null

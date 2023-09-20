@@ -14,7 +14,7 @@ var (
 )
 
 func CreateRule(rule fw.Rule) {
-	res := DB.Create(&rule)
+	res := DB.Debug().Create(&rule)
 	if res.Error != nil {
 		logrus.Errorf("Adding to DB %s", res.Error)
 	} else {
