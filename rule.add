@@ -5,13 +5,17 @@
   "source": [{
     "type": 2,
     "ds": 2,
-    "name": "src2"
+    "name": "src1"
+  },{
+    "type": 2,
+    "ds": 2,
+    "name": "src3"
   }
 ],
   "destination": [{
     "type": 1,
     "ds": 1,
-    "name": "dst1"
+    "name": "dst3"
   }
 ],
   "goto": false,

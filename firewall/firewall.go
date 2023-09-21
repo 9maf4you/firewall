@@ -57,6 +57,7 @@ func (c *Chain) IsBuiltIn() bool {
 // Implements rules
 type Rule struct {
 	gorm.Model
+	TrafikKind  uint          // 0 is for INPUT, 1 - FORWARD, 2 - OUTPUT
 	Target      string        `json:"target"`
 	Prot        string        `json:"prot"`
 	Opt         int           `json:"opt"`
