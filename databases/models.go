@@ -1,8 +1,6 @@
 package databases
 
 import (
-	"fmt"
-
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/sirupsen/logrus"
 	"gorm.io/driver/sqlite"
@@ -25,36 +23,52 @@ func CreateRule(rule fw.Rule) {
 func GetRulesById(id uint) (fw.Rule, error) {
 	logrus.Infof("ID %d", id)
 	var rule fw.Rule
-	err := DB.Debug().First(&rule, id).Error
-	logrus.Info(rule)
+	err := DB.Debug().Preload("Source").Preload("Destination").
+		Table("rules").
+		Select("rules.id", "rules.target", "rules.prot", "sources.value", "destinations.value").
+		Joins("JOIN      sources ON      sources.rule_id == rules.id").
+		Joins("JOIN destinations ON destinations.rule_id == rules.id").
+		Where("rules.id = ?", id).
+		Find(&rule).Error
+	if err != nil {
+		logrus.Error(err)
+	} else {
+		logrus.Info(rule)
+	}
+
 	return rule, err
 }
 
 func DeleteRuleById(id uint) error {
-	return DB.Debug().Where("id = ?", id).Delete(&fw.Rule{}).Error
+	err := DB.Debug().Where("id = ?", id).Delete(&fw.Rule{}).Error
+	if err != nil {
+		logrus.Error(err)
+	} else {
+		logrus.Infof("Rule with %s has been deleted", err)
+	}
+	return err
 }
 
-func GetRulesByDest() {
-	//d := Destination{}
-	//DB.Where("Value = ?", "destgrp-1").Find(&d)
-	//fmt.Println(d)
+func GetRulesByDest(name string) ([]fw.Rule, error) {
 	rules := []fw.Rule{}
-	//db.Table("employee").Select("department.id, employee.department_id, employeeContact.employee_id").
-	//Joins("JOIN department on department.id = employee.department_id").
-	//Joins("JOIN employeeContact on employeeContact.id = employee.id").Find(&results).Error
 
-	err := DB.Debug().Preload("Source").Preload("Destination").Table("rules").Select("rules.id", "rules.target", "rules.prot", "sources.value", "destinations.value").
+	err := DB.Debug().Preload("Source").Preload("Destination").
+		Table("rules").Select("rules.id", "rules.target", "rules.prot", "sources.value", "destinations.value").
 		Joins("left JOIN  sources ON sources.rule_id == rules.id").
-		Joins("JOIN destinations ON destinations.rule_id == rules.id").Where("destinations.value = ?", "destgrp-1").Find(&rules)
-	fmt.Println(err)
-	//fmt.Println(rules, len(rules))
-	for _, rule := range rules {
-		fmt.Println(rule.ID, rule.Target, rule.Source[0].Value, rule.Source[1].Value, rule.Destination[0].Value, rule.Prot)
+		Joins("JOIN destinations ON destinations.rule_id == rules.id").
+		Where("destinations.value = ?", name).
+		Find(&rules).Error
+	if err != nil {
+		logrus.Error(err)
+		return rules, err
 	}
-
-	//select rules.id, sources.value, destinations.value, rules.target from rules
-	//JOIN sources ON sources.rule_id == rules.id
-	//JOIN destinations ON destinations.rule_id == rules.id
+	for _, rule := range rules {
+		logrus.Info(rule.ID, rule.Target,
+			rule.Source[0].Value,
+			rule.Source[1].Value,
+			rule.Destination[0].Value, rule.Prot)
+	}
+	return rules, nil
 }
 
 func init() {
