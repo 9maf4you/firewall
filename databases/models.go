@@ -2,6 +2,7 @@ package databases
 
 import (
 	fw "github.com/9maf4you/firewall/firewall"
+	"github.com/go-openapi/errors"
 	"github.com/sirupsen/logrus"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -23,28 +24,34 @@ func CreateRule(rule fw.Rule) {
 func GetRulesById(id uint) (fw.Rule, error) {
 	logrus.Infof("ID %d", id)
 	var rule fw.Rule
-	err := DB.Debug().Preload("Source").Preload("Destination").
+	tx := DB.Debug().Preload("Source").
+		Preload("Destination").
 		Table("rules").
 		Select("rules.id", "rules.target", "rules.prot", "sources.value", "destinations.value").
 		Joins("JOIN      sources ON      sources.rule_id == rules.id").
 		Joins("JOIN destinations ON destinations.rule_id == rules.id").
 		Where("rules.id = ?", id).
-		Find(&rule).Error
-	if err != nil {
-		logrus.Error(err)
+		Find(&rule)
+	if tx.RowsAffected == 0 {
+		return rule, errors.New(1, "not found")
+	}
+	if tx.Error != nil {
+		logrus.Error(tx.Error)
 	} else {
 		logrus.Info(rule)
 	}
 
-	return rule, err
+	return rule, tx.Error
 }
 
 func DeleteRuleById(id uint) error {
-	err := DB.Debug().Where("id = ?", id).Delete(&fw.Rule{}).Error
+	var rule fw.Rule
+	err := DB.Debug().Where("id = ?", id).Delete(&rule).Error
 	if err != nil {
 		logrus.Error(err)
 	} else {
-		logrus.Infof("Rule with %s has been deleted", err)
+		logrus.Info(rule)
+		logrus.Infof("Rule with %d has been deleted", id)
 	}
 	return err
 }
@@ -52,22 +59,28 @@ func DeleteRuleById(id uint) error {
 func GetRulesByDest(name string) ([]fw.Rule, error) {
 	rules := []fw.Rule{}
 
-	err := DB.Debug().Preload("Source").Preload("Destination").
+	rows, err := DB.Debug().Preload("Source").Preload("Destination").
 		Table("rules").Select("rules.id", "rules.target", "rules.prot", "sources.value", "destinations.value").
 		Joins("left JOIN  sources ON sources.rule_id == rules.id").
 		Joins("JOIN destinations ON destinations.rule_id == rules.id").
 		Where("destinations.value = ?", name).
-		Find(&rules).Error
+		Find(&rules).Rows()
+
+	for rows.Next() {
+		r := fw.Rule{}
+		if rows.Scan(r) == nil {
+			rules = append(rules, r)
+			logrus.Warn(rules)
+		}
+		logrus.Warn(rules)
+
+	}
+
 	if err != nil {
 		logrus.Error(err)
 		return rules, err
 	}
-	for _, rule := range rules {
-		logrus.Info(rule.ID, rule.Target,
-			rule.Source[0].Value,
-			rule.Source[1].Value,
-			rule.Destination[0].Value, rule.Prot)
-	}
+
 	return rules, nil
 }
 

@@ -7,7 +7,17 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+func UpdateAgents() {
+	logrus.Warn("Send siganl to agents to update thier rules")
+}
+func UpdateCache() {
+	logrus.Warn("Go to update redis")
+}
+
 func AddRule(c *fiber.Ctx) error {
+	defer UpdateAgents()
+	defer UpdateCache()
+
 	c.Accepts("application/json")
 
 	rule := fw.Rule{}
@@ -47,11 +57,31 @@ func DeleteRuleByID(c *fiber.Ctx) error {
 	return c.SendStatus(200)
 }
 
-func Api() {
+func GetTheWholeTable(c *fiber.Ctx) error {
+	param := struct {
+		Name string `params:"addr"`
+	}{}
+	c.ParamsParser(&param)
+	rules, err := Server(param.Name)
+	if err != nil {
+		return c.SendStatus(500)
+	}
+	return c.JSON(rules)
+}
+
+func Serve() {
 	app := fiber.New()
 
-	app.Post("/api/v1/rule", AddRule)
+	//User's iface
 	app.Get("/api/v1/rule/:id", GetRuleByID)
+	app.Post("/api/v1/rule", AddRule)
 	app.Delete("/api/v1/rule/:id", DeleteRuleByID)
+
+	//Agent's iface
+	app.Get("/api/v1/table/:addr", GetTheWholeTable)
+
+	//Temporary
+	//app.Get("/api/v1/temp/:dst", GetRulesByDest) // it shouldn't be here
+
 	app.Listen(":8080")
 }

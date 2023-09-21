@@ -3,7 +3,9 @@ package server
 import (
 	"net"
 
+	"github.com/9maf4you/firewall/databases"
 	fw "github.com/9maf4you/firewall/firewall"
+	"github.com/sirupsen/logrus"
 )
 
 func AddrToFqdn(addr string) ([]string, error) {
@@ -30,8 +32,19 @@ func GetRules(entity string) {
 
 }
 
-func Server(addr ...string) fw.Table {
+func Server(addr string) (fw.Table, error) {
 	t := fw.Table{}
 	t.InitTable()
-	return t
+	rules, err := databases.GetRulesByDest(addr)
+	logrus.Error(rules)
+	if err == nil {
+		for _, rule := range rules {
+			logrus.Error(rule)
+			t.Chains[0].AddRule(rule)
+		}
+	} else {
+		logrus.Error("SERVER ERROR")
+		return t, err
+	}
+	return t, err
 }

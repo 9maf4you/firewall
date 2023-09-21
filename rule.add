@@ -1,11 +1,11 @@
 {
-  "target": "DROP",
+  "target": "ACCEPT",
   "prot": "tcp",
   "opt": 0,
   "source": [{
-    "type": 1,
-    "ds": 1,
-    "name": "src1"
+    "type": 2,
+    "ds": 2,
+    "name": "src2"
   }
 ],
   "destination": [{

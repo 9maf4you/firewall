@@ -39,8 +39,8 @@ type Chain struct {
 	Policy string `json:"policy"`
 }
 
-func (c *Chain) AddRule(rule *Rule) {
-	c.Rules = append(c.Rules, *rule)
+func (c *Chain) AddRule(rule Rule) {
+	c.Rules = append(c.Rules, rule)
 }
 
 func (c *Chain) SetPolicy(policy string) {
@@ -57,7 +57,6 @@ func (c *Chain) IsBuiltIn() bool {
 // Implements rules
 type Rule struct {
 	gorm.Model
-	ID          uint          `gorm:"primary_key"`
 	Target      string        `json:"target"`
 	Prot        string        `json:"prot"`
 	Opt         int           `json:"opt"`
@@ -65,6 +64,7 @@ type Rule struct {
 	Destination []Destination `json:"destination" gorm:"ForeignKey:RuleID"`
 	GoTo        bool          `json:"goto"`
 	Matchers    []Matcher     `json:"matchers" gorm:"ForeignKey:RuleID"`
+	//Approved    bool
 }
 
 func (r *Rule) InitRule(target string,
@@ -121,9 +121,9 @@ func (m *Matcher) InitMatcher(name string, key string, values string) {
 }
 
 type Source struct {
-	gorm.Model
-	ID         uint `gorm:"primary_key"`
-	RuleID     uint
+	gorm.Model `json:"-"`
+	ID         uint   `gorm:"primary_key"`
+	RuleID     uint   `json:"-"`
 	DataSource int    `json:"ds"`
 	Type       int    `json:"type"` //ip, network, vlan, group, tags, etc
 	Value      string `json:"name"`
@@ -136,9 +136,9 @@ func (s *Source) InitSource(ds int, stype int, value string) {
 }
 
 type Destination struct {
-	gorm.Model
-	ID         uint `gorm:"primary_key"`
-	RuleID     uint
+	gorm.Model `json:"-"`
+	ID         uint   `gorm:"primary_key"`
+	RuleID     uint   `json:"-"`
 	DataSource int    `json:"ds"`
 	Type       int    `json:"type"` //ip, network, vlan, group, tags, etc
 	Value      string `json:"name"`

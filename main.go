@@ -15,7 +15,7 @@ func tableTest() {
 
 	r := fw.Rule{}
 	r.InitRule("ACCEPT", "tcp", []fw.Source{}, []fw.Destination{}, []fw.Matcher{})
-	t.Chains[0].AddRule(&r)
+	t.Chains[0].AddRule(r)
 	fmt.Println(t.Chains[0])
 }
 func old() {
@@ -32,7 +32,7 @@ func old() {
 	t2 := fw.Table{}
 	t1.InitTable()
 	t2.InitTable()
-	server.Server()
+	//server.Server()
 	fmt.Println(server.AddrToFqdn("81.19.82.2"))
 
 }
@@ -63,5 +63,6 @@ func main() {
 	//fmt.Println(datasources.HostLookup(n))
 	//datasources.NetBox()
 	//view.Http()
-	server.Api()
+	server.Serve()
+	//databases.GetRulesByDest("dst1")
 }
