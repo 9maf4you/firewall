@@ -1,0 +1,3 @@
+nsekachev, c-vm-1, read
+nsekachev, s-vm-1, read
+mkobzev, c-vm-1, read

@@ -5,6 +5,7 @@ import (
 
 	controller "github.com/9maf4you/firewall/controller"
 	fw "github.com/9maf4you/firewall/firewall"
+	"github.com/9maf4you/firewall/permission"
 	"github.com/9maf4you/firewall/server"
 )
 
@@ -63,6 +64,17 @@ func main() {
 	//fmt.Println(datasources.HostLookup(n))
 	//datasources.NetBox()
 	//view.Http()
-	server.Serve()
+	//server.Serve()
 	//databases.GetRulesByDest("dst1")
+	permission.SavePolicy("cloud-ugrp", "cloud-resource-1", "read")
+
+	permission.SaveUserGroup("nsekachev", "cloud-ugrp")
+	permission.SaveUserGroup("asimakov", "cloud-ugrp")
+
+	permission.SaveResourceGroup("c-vm-1", "cloud-resource-1")
+
+	permission.ReadPolicy("nsekachev", "c-vm-1", "read")
+	permission.ReadPolicy("cloud-ugrp", "c-vm-1", "read")
+	permission.ReadPolicy("asimakov", "c-vm-1", "read")
+
 }
