@@ -10,15 +10,20 @@ var (
 	CE *casbin.Enforcer
 )
 
-type CasbinRule struct {
-	ID    uint   `gorm:"primaryKey;autoIncrement"`
-	Ptype string `gorm:"size:100"`
-	V0    string `gorm:"size:100"`
-	V1    string `gorm:"size:100"`
-	V2    string `gorm:"size:100"`
-	V3    string `gorm:"size:100"`
-	V4    string `gorm:"size:100"`
-	V5    string `gorm:"size:100"`
+type Policy struct {
+	Subject string `validate:"required" json:"subject"` // Username
+	Object  string `validate:"required" json:"object"`  // Resouce
+	Action  string `validate:"required" json:"action"`  // Action: CRUD
+}
+
+type ResourceGroup struct {
+	Resource string `validate:"required" json:"resource"` // Username
+	Group    string `validate:"required" json:"group"`    // Resouce
+}
+
+type Role struct {
+	User string `validate:"required" json:"user"` // Username
+	Role string `validate:"required" json:"role"` // Resouce
 }
 
 func ReadPolicy(sub string, obj string, act string) bool {
@@ -48,17 +53,19 @@ func ReadPolicy(sub string, obj string, act string) bool {
 	}
 }
 
-func SaveUserGroup(username string, group string) {
-	val, err := CE.AddNamedGroupingPolicy("g", username, group)
+// Adds user to a user-group
+func AddUser2Role(username string, role string) error {
+	val, err := CE.AddNamedGroupingPolicy("g", username, role)
 	if err != nil {
 		logrus.Error(err)
 	} else {
 		logrus.Info(val)
 	}
-	CE.SavePolicy()
+	return CE.SavePolicy()
 }
 
-func SaveResourceGroup(resource string, resourcegroup string) {
+// Adds resource to a resource group
+func AddResource2group(resource string, resourcegroup string) error {
 	//val, err := CE.AddGroupingPolicy(resource, resourcegroup)
 	val, err := CE.AddNamedGroupingPolicy("g2", resource, resourcegroup)
 	if err != nil {
@@ -66,17 +73,21 @@ func SaveResourceGroup(resource string, resourcegroup string) {
 	} else {
 		logrus.Info(val)
 	}
-	CE.SavePolicy()
+	return CE.SavePolicy()
 }
 
-func SavePolicy(subject string, object string, action string) {
+// Adds a new policy
+// Who ( subject - user or group )
+// Which ( object - resource )
+// What can do ( action CRUD)
+func AddPolicy(subject string, object string, action string) error {
 	val, err := CE.AddPolicy(subject, object, action)
 	if err != nil {
 		logrus.Error(err)
 	} else {
 		logrus.Info(val)
 	}
-	CE.SavePolicy()
+	return CE.SavePolicy()
 }
 
 func init() {
@@ -84,8 +95,9 @@ func init() {
 	if err != nil {
 		logrus.Error(err)
 	}
-	e, err := casbin.NewEnforcer("./permission/model.conf", a)
+	e, err := casbin.NewEnforcer("./access/model.conf", a)
 	if err != nil {
+		logrus.Error(err)
 		panic(err)
 	}
 

@@ -1,8 +1,9 @@
-package server
+package api
 
 import (
 	"github.com/9maf4you/firewall/databases"
 	fw "github.com/9maf4you/firewall/firewall"
+	"github.com/9maf4you/firewall/server"
 	"github.com/gofiber/fiber/v2"
 	"github.com/sirupsen/logrus"
 )
@@ -62,26 +63,9 @@ func GetTheWholeTable(c *fiber.Ctx) error {
 		Name string `params:"addr"`
 	}{}
 	c.ParamsParser(&param)
-	rules, err := Server(param.Name)
+	rules, err := server.Server(param.Name)
 	if err != nil {
 		return c.SendStatus(500)
 	}
 	return c.JSON(rules)
-}
-
-func Serve() {
-	app := fiber.New()
-
-	//User's iface
-	app.Get("/api/v1/rule/:id", GetRuleByID)
-	app.Post("/api/v1/rule", AddRule)
-	app.Delete("/api/v1/rule/:id", DeleteRuleByID)
-
-	//Agent's iface
-	app.Get("/api/v1/table/:addr", GetTheWholeTable)
-
-	//Temporary
-	//app.Get("/api/v1/temp/:dst", GetRulesByDest) // it shouldn't be here
-
-	app.Listen(":8080")
 }
