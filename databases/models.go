@@ -59,12 +59,19 @@ func DeleteRuleById(id uint) error {
 func GetRulesByDest(name string) ([]fw.Rule, error) {
 	rules := []fw.Rule{}
 
-	rows, err := DB.Debug().Preload("Source").Preload("Destination").
+	result := DB.Debug().Preload("Source").Preload("Destination").
 		Table("rules").Select("rules.id", "rules.target", "rules.prot", "sources.value", "destinations.value").
 		Joins("left JOIN  sources ON sources.rule_id == rules.id").
 		Joins("JOIN destinations ON destinations.rule_id == rules.id").
 		Where("destinations.value = ?", name).
-		Find(&rules).Rows()
+		Find(&rules)
+
+	if result.RowsAffected == 0 {
+		return nil, errors.New(1, "No such a destination")
+	}
+
+	rows, err := result.Rows()
+	logrus.Error("GetRulesByDest", err)
 
 	for rows.Next() {
 		r := fw.Rule{}

@@ -63,9 +63,9 @@ func GetTheWholeTable(c *fiber.Ctx) error {
 		Name string `params:"addr"`
 	}{}
 	c.ParamsParser(&param)
-	rules, err := server.Server(param.Name)
+	rules, err := server.Serve(param.Name)
 	if err != nil {
-		return c.SendStatus(500)
+		return c.SendStatus(404)
 	}
 	return c.JSON(rules)
 }
