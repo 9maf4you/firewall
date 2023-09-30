@@ -17,7 +17,7 @@ func InitApp() *fiber.App {
 
 	// Allowed if an user has perm CREATE for the Destintaion
 	appAuthzByDstName := app.Group("/api/v1/rule", middleware.AppAuthzByDstName)
-	appAuthzByDstName.Post("/api/v1/rule", AddRule)
+	appAuthzByDstName.Post("/", AddRule)
 
 	// Allowed if an user has perm DELETE for destintation which has the ID
 	appAuthzByID.Delete("/api/v1/rule/:id", DeleteRuleByID)

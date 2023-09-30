@@ -9,15 +9,15 @@ import (
 )
 
 func UpdateAgents() {
-	logrus.Warn("Send siganl to agents to update thier rules")
+	logrus.Debug("Send siganl to agents to update thier rules")
 }
 func UpdateCache() {
-	logrus.Warn("Go to update redis")
+	logrus.Debug("Go to update redis")
 }
 
 func AddRule(c *fiber.Ctx) error {
-	defer UpdateAgents()
-	defer UpdateCache()
+	//defer UpdateAgents()
+	//defer UpdateCache()
 
 	c.Accepts("application/json")
 
@@ -25,9 +25,9 @@ func AddRule(c *fiber.Ctx) error {
 	err := c.BodyParser(&rule)
 	if err != nil {
 		logrus.Error(err)
-		return c.SendStatus(422)
+		return c.SendStatus(fiber.StatusUnprocessableEntity)
 	} else {
-		logrus.Info(rule)
+		//logrus.Info(rule)
 		databases.CreateRule(rule)
 	}
 
@@ -42,7 +42,7 @@ func GetRuleByID(c *fiber.Ctx) error {
 	c.ParamsParser(&param)
 	rule, err := databases.GetRulesById(param.ID)
 	if err != nil {
-		return c.SendStatus(404)
+		return c.SendStatus(fiber.StatusNotFound)
 	}
 	return c.JSON(rule)
 }
