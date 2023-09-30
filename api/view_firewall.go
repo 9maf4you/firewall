@@ -35,6 +35,7 @@ func AddRule(c *fiber.Ctx) error {
 }
 
 func GetRuleByID(c *fiber.Ctx) error {
+	logrus.Error("PID: ", c.Params("id"))
 	param := struct {
 		ID uint `params:"id"`
 	}{}

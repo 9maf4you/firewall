@@ -1,4 +1,4 @@
-#Add policy
+
 GET http://127.0.0.1:8080/api/v1/table/555.555.555.555
 HTTP 404
 
@@ -30,5 +30,4 @@ jsonpath "$.destination[0].type" == 1
 jsonpath "$.destination[0].name" == "dst1"
 jsonpath "$.goto" == false
 jsonpath "$.matchers" == null
-
 
