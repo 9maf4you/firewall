@@ -1,21 +1,26 @@
 package middleware
 
 import (
+	permission "github.com/9maf4you/firewall/access"
+	"github.com/9maf4you/firewall/databases"
+	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/gofiber/fiber/v2"
-	"github.com/sirupsen/logrus"
 )
 
-func LoggerHello(c *fiber.Ctx) error {
-	//permission.ReadPolicy()
-	param := struct {
-		ID uint `params:"id"`
-	}{}
-	c.ParamsParser(&param)
-	pid := c.Params("id")
-	logrus.Error("PID: ", pid)
-	logrus.Error(c.Context().URI(), c.Params("id"), " param.ID ", param.ID)
-	//dst, err := databases.GetDestByID(param.ID)
-	//logrus.Warn(dst, err)
-	return c.SendStatus(418)
+// TODO passing params into middleware doesn't work
+func AppAuthzByID(c *fiber.Ctx) error {
+	ug := c.Context().UserAgent()
+	dst, _ := databases.GetDestByID(1)
+	permission.ReadPolicy(string(ug), dst, "read")
+	return c.SendStatus(fiber.StatusTeapot)
 	//return c.Next()
+}
+
+// TODO this work just for INPUT, to
+func AppAuthzByDstName(c *fiber.Ctx) error {
+	ug := c.Context().UserAgent()
+	r := fw.Rule{}
+	c.BodyParser(&r)
+	permission.ReadPolicy(string(ug), r.Destination[0].Value, "delete")
+	return c.SendStatus(fiber.StatusTeapot)
 }
