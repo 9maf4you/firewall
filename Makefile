@@ -1,15 +1,21 @@
-all: prepare run tests cleanup
+all: prepare test
 
 prepare:
 	echo "prepare"
 
-run:
-	go run ./main.go &
+lc:
+	hurl tests/hurl/rules_lifecycly.hurl --test
 
-tests:
-	echo "SLEEP 10"
-	sleep 10
-	hurl ./tests/hurl/* --test
+bsperm:
+	hurl tests/hurl/bootstrap_permission.hurl --test
+
+test:
+	hurl tests/hurl/rules.hurl --test
+	hurl tests/hurl/access.hurl --test
+
+db:
+	rm -fr test.db || true
+	cat ./tests/init.sql | sqlite3 test.db
 
 cleanup:
-	killall go
+	rm -fr test.db || true

@@ -44,7 +44,7 @@ func ReadPolicy(sub string, obj string, act string) bool {
 		}
 
 		if ok {
-			logrus.Infof("%s is Allowed for to %s with %s", sub, act, obj)
+			logrus.Infof("%s is Allowed to %s with %s", sub, act, obj)
 			return true
 		} else {
 			logrus.Warnf("%s is Forbiden to %s with %s", sub, act, obj)

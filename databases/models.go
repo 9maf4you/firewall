@@ -25,7 +25,7 @@ func GetDestByID(id uint) (string, error) {
 	d := fw.Destination{}
 	res := DB.Debug().Table("destinations").Where("rule_id = ?", id).First(&d)
 	if res.RowsAffected == 0 {
-		logrus.Error(errors.New(1, "No such id"))
+		return "", errors.New(1, "No such id")
 	}
 	return d.Value, nil
 }

@@ -35,12 +35,14 @@ func AddRule(c *fiber.Ctx) error {
 }
 
 func GetRuleByID(c *fiber.Ctx) error {
-	logrus.Error("PID: ", c.Params("id"))
-	param := struct {
-		ID uint `params:"id"`
-	}{}
-	c.ParamsParser(&param)
-	rule, err := databases.GetRulesById(param.ID)
+
+	id, err := c.ParamsInt("id")
+	logrus.Infof("PID: %d", id)
+	if err != nil {
+		return c.SendStatus(fiber.StatusBadRequest)
+	}
+
+	rule, err := databases.GetRulesById(uint(id))
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
