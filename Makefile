@@ -47,3 +47,4 @@ db:
 
 clean:
 	rm -fr test.db || true
+	rm ./yaf || true
