@@ -32,9 +32,13 @@ func GetRules(entity string) {
 
 }
 
-func Server(addr string) (fw.Table, error) {
+// Main function for agents to return rules
+func Serve(addr string) (fw.Table, error) {
 	t := fw.Table{}
 	t.InitTable()
+	//do something ... such as resolving ip to fqdn
+	//ask datasource where fqdn is contained...
+	// and so on.
 	rules, err := databases.GetRulesByDest(addr)
 	logrus.Error(rules)
 	if err == nil {

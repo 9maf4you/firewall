@@ -1,0 +1,36 @@
+package api
+
+import (
+	"github.com/9maf4you/firewall/middleware"
+	"github.com/gofiber/fiber/v2"
+)
+
+func InitApp() *fiber.App {
+	app := fiber.New()
+
+	// User's iface //
+
+	app.Use("/api/v1/rule/:id", middleware.AppAuthzByID)
+
+	// Allowed if an user has perm to READ for destintation which has the ID
+	app.Get("/api/v1/rule/:id", GetRuleByID)
+
+	// Allowed if an user has perm to CREATE for the Destintaion
+	app.Post("/api/v1/rule", AddRule)
+
+	// Allowed if an user has perm to DELETE for destintation which has the ID
+	app.Delete("/api/v1/rule/:id", DeleteRuleByID)
+
+	//Agent's iface
+	app.Get("/api/v1/table/:addr", GetTheWholeTable)
+
+	//Temporary
+	//app.Get("/api/v1/temp/:dst", GetRulesByDest) // it shouldn't be here
+
+	//Access managment
+	app.Post("/api/v1/permission/policy/", AddPolicy)
+	app.Post("/api/v1/permission/resource2group/", AddResource2group)
+	app.Post("/api/v1/permission/user2role/", AddUser2Role)
+
+	return app
+}

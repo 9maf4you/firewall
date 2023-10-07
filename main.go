@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 
+	access "github.com/9maf4you/firewall/access"
+	"github.com/9maf4you/firewall/api"
 	controller "github.com/9maf4you/firewall/controller"
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/9maf4you/firewall/server"
@@ -37,24 +39,20 @@ func old() {
 
 }
 
-func main() {
-	r := fw.Rule{}
-	s := fw.Source{}
-	d := fw.Destination{}
-	s.InitSource(1, 1, "src1")
-	d.InitDestination(1, 1, "dst1")
-	srcs := []fw.Source{}
-	srcs = append(srcs, s)
-	dsts := []fw.Destination{}
-	dsts = append(dsts, d)
+func Permission() {
+	access.AddPolicy("cloud-ugrp", "cloud-resource-1", "read")
 
-	r.InitRule(
-		fw.ACCEPT,
-		"tcp",
-		srcs,
-		dsts,
-		[]fw.Matcher{},
-	)
+	access.AddUser2Role("nsekachev", "cloud-ugrp")
+	access.AddUser2Role("asimakov", "cloud-ugrp")
+
+	access.AddResource2group("c-vm-1", "cloud-resource-1")
+
+	access.ReadPolicy("nsekachev", "c-vm-1", "read")
+	access.ReadPolicy("cloud-ugrp", "c-vm-1", "read")
+	access.ReadPolicy("asimakov", "c-vm-1", "read")
+}
+
+func main() {
 	//databases.CreateRule(r)
 	//databases.GetRulesById(2)
 	//databases.Pgt()
@@ -63,6 +61,10 @@ func main() {
 	//fmt.Println(datasources.HostLookup(n))
 	//datasources.NetBox()
 	//view.Http()
-	server.Serve()
+	//server.Serve()
 	//databases.GetRulesByDest("dst1")
+	app := api.InitApp()
+	app.Listen(":8080")
+	//access.UpdatePolicy()
+
 }

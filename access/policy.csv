@@ -1,0 +1,10 @@
+p, cloud-ugrp, cloud-resource-1, read
+p, saas-ugrp, saas-resource-1, read
+p, cloud-ugrp, dst1, read
+
+g, nsekachev, cloud-ugrp
+g, mkobzev, cloud-ugrp
+g, nsekachev, saas-ugrp
+
+g2, c-vm-1, cloud-resource-1
+g2, s-vm-1, saas-resource-1
