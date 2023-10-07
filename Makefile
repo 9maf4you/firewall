@@ -1,21 +1,49 @@
-all: prepare test
+all: lc test  kill clean
 
-prepare:
-	echo "prepare"
 
-lc:
+build:
+	go build -o yaf
+
+
+run: build
+	./yaf &
+	sleep 3
+
+
+kill:
+	kill -9 `pgrep yaf` || rm ./yaf || true
+
+
+lc: kill clean
+	@$(MAKE) run
+	@$(MAKE) bsperm
 	hurl tests/hurl/rules_lifecycly.hurl --test
+	@$(MAKE) kill
+	@$(MAKE) clean
+
 
 bsperm:
 	hurl tests/hurl/bootstrap_permission.hurl --test
 
-test:
+
+bsrule:
+	hurl tests/hurl/bootstrap_rule.hurl --test
+
+
+test: kill clean
+	@$(MAKE) run
+	@$(MAKE) bsperm
+	@$(MAKE) bsrule
 	hurl tests/hurl/rules.hurl --test
 	hurl tests/hurl/access.hurl --test
+	@$(MAKE) kill
+	@$(MAKE) clean
+	
 
 db:
 	rm -fr test.db || true
 	cat ./tests/init.sql | sqlite3 test.db
 
-cleanup:
+
+clean:
 	rm -fr test.db || true

@@ -8,19 +8,18 @@ import (
 func InitApp() *fiber.App {
 	app := fiber.New()
 
-	//app.Use(middleware.LoggerHello)
 	// User's iface //
-	// Allowed middleware an user has perm READ for destintation which has the ID
 
-	appAuthzByID := app.Group("/api/v1/rule/:id", middleware.AppAuthzByID)
-	appAuthzByID.Get("/api/v1/rule/:id", GetRuleByID)
+	app.Use("/api/v1/rule/:id", middleware.AppAuthzByID)
 
-	// Allowed if an user has perm CREATE for the Destintaion
-	appAuthzByDstName := app.Group("/api/v1/rule", middleware.AppAuthzByDstName)
-	appAuthzByDstName.Post("/", AddRule)
+	// Allowed if an user has perm to READ for destintation which has the ID
+	app.Get("/api/v1/rule/:id", GetRuleByID)
 
-	// Allowed if an user has perm DELETE for destintation which has the ID
-	appAuthzByID.Delete("/api/v1/rule/:id", DeleteRuleByID)
+	// Allowed if an user has perm to CREATE for the Destintaion
+	app.Post("/api/v1/rule", AddRule)
+
+	// Allowed if an user has perm to DELETE for destintation which has the ID
+	app.Delete("/api/v1/rule/:id", DeleteRuleByID)
 
 	//Agent's iface
 	app.Get("/api/v1/table/:addr", GetTheWholeTable)

@@ -31,23 +31,14 @@ func ReadPolicy(sub string, obj string, act string) bool {
 	if err != nil {
 		logrus.Error("LoadPolicy failed, err: ", err)
 		return false
-	}
-	if err != nil {
-		logrus.Error(err)
-		return false
 	} else {
 		ok, err := CE.Enforce(sub, obj, act)
-
-		if err != nil {
-			logrus.Error(err)
-			return false
-		}
 
 		if ok {
 			logrus.Infof("%s is Allowed to %s with %s", sub, act, obj)
 			return true
 		} else {
-			logrus.Warnf("%s is Forbiden to %s with %s", sub, act, obj)
+			logrus.Warnf("%s is Forbiden to %s with %s. %s", sub, act, obj, err)
 			return false
 		}
 	}
@@ -82,6 +73,16 @@ func AddResource2group(resource string, resourcegroup string) error {
 // What can do ( action CRUD)
 func AddPolicy(subject string, object string, action string) error {
 	val, err := CE.AddPolicy(subject, object, action)
+	if err != nil {
+		logrus.Error(err)
+	} else {
+		logrus.Info(val)
+	}
+	return CE.SavePolicy()
+}
+
+func UpdatePolicy() error {
+	val, err := CE.UpdatePolicy([]string{"usergroup1", "dst1", "read"}, []string{"usergroup1", "dst1", "delete"})
 	if err != nil {
 		logrus.Error(err)
 	} else {

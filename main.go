@@ -65,5 +65,6 @@ func main() {
 	//databases.GetRulesByDest("dst1")
 	app := api.InitApp()
 	app.Listen(":8080")
+	//access.UpdatePolicy()
 
 }
