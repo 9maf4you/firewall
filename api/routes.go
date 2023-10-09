@@ -2,11 +2,17 @@ package api
 
 import (
 	"github.com/9maf4you/firewall/middleware"
+	jwtware "github.com/gofiber/contrib/jwt"
 	"github.com/gofiber/fiber/v2"
 )
 
 func InitApp() *fiber.App {
 	app := fiber.New()
+
+	app.Get("/login", login)
+	app.Use(jwtware.New(jwtware.Config{
+		SigningKey: jwtware.SigningKey{Key: []byte("secret")},
+	}))
 
 	// User's iface //
 

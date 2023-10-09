@@ -56,8 +56,8 @@ func (c *Chain) IsBuiltIn() bool {
 
 // Implements rules
 type Rule struct {
-	gorm.Model
-	TrafikKind  uint          // 0 is for INPUT, 1 - FORWARD, 2 - OUTPUT
+	gorm.Model  `json:"-"`
+	TrafikKind  uint          `json:"-"` // 0 is for INPUT, 1 - FORWARD, 2 - OUTPUT
 	Target      string        `json:"target"`
 	Prot        string        `json:"prot"`
 	Opt         int           `json:"opt"`
@@ -123,10 +123,10 @@ func (m *Matcher) InitMatcher(name string, key string, values string) {
 
 type Source struct {
 	gorm.Model `json:"-"`
-	ID         uint   `gorm:"primary_key"`
+	ID         uint   `json:"-" gorm:"primary_key"`
 	RuleID     uint   `json:"-"`
-	DataSource int    `json:"ds"`
-	Type       int    `json:"type"` //ip, network, vlan, group, tags, etc
+	DataSource int    `json:"-" json:"ds"`
+	Type       int    `json:"-" json:"type"` //ip, network, vlan, group, tags, etc
 	Value      string `json:"name"`
 }
 
@@ -138,10 +138,10 @@ func (s *Source) InitSource(ds int, stype int, value string) {
 
 type Destination struct {
 	gorm.Model `json:"-"`
-	ID         uint   `gorm:"primary_key"`
+	ID         uint   `json:"-" gorm:"primary_key"`
 	RuleID     uint   `json:"-"`
-	DataSource int    `json:"ds"`
-	Type       int    `json:"type"` //ip, network, vlan, group, tags, etc
+	DataSource int    `json:"-" json:"ds"`
+	Type       int    `json:"-" json:"type"` //ip, network, vlan, group, tags, etc
 	Value      string `json:"name"`
 }
 

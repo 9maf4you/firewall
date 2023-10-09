@@ -9,6 +9,8 @@ run: build
 	./yaf &
 	sleep 3
 
+runfg:
+	go run main.go
 
 kill:
 	kill -9 `pgrep yaf` || rm ./yaf || true
