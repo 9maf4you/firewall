@@ -1,5 +1,16 @@
+#Login and get token 
+POST http://127.0.0.1:8080/login
+[FormParams]
+user: user1
+password: password
+
+HTTP 200
+[Captures]
+token: jsonpath "$['token']"
+
+#Testing rules
 POST http://127.0.0.1:8080/api/v1/rule/
-Content-Type: application/json
+Authorization: Bearer {{ token }}
 User-Agent: user1
 {
   "target": "ACCEPT",

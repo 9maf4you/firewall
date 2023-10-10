@@ -29,7 +29,7 @@ func AppAuthzByID(c *fiber.Ctx) error {
 		return c.SendStatus(fiber.StatusBadRequest)
 	}
 
-	ug := c.Context().UserAgent() // TODO fix auth by user agent
+	//ug := c.Context().UserAgent() // TODO fix auth by user agent
 	dst, err := databases.GetDestByID(uint(id))
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)

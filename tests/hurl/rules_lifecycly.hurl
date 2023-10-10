@@ -1,7 +1,16 @@
+#Login and get token 
+POST http://127.0.0.1:8080/login
+[FormParams]
+user: user1
+password: password
+
+HTTP 200
+[Captures]
+token: jsonpath "$['token']"
 
 POST http://127.0.0.1:8080/api/v1/rule/
 Content-Type: application/json
-User-Agent: user1
+Authorization: Bearer {{ token }}
 {
   "target": "ACCEPT",
   "prot": "tcp",
@@ -30,7 +39,7 @@ HTTP 200
 
 
 GET http://127.0.0.1:8080/api/v1/rule/1
-User-Agent: user1
+Authorization: Bearer {{ token }}
 HTTP 200
 [Asserts]
 header "Content-Type" contains "application/json"
@@ -51,9 +60,9 @@ jsonpath "$.matchers" == null
 
 DELETE http://127.0.0.1:8080/api/v1/rule/1
 Content-Type: application/json
-User-Agent: user1
+Authorization: Bearer {{ token }}
 HTTP 200
 
 GET http://127.0.0.1:8080/api/v1/rule/1
-User-Agent: user1
+Authorization: Bearer {{ token }}
 HTTP 404

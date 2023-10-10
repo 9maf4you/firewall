@@ -2,6 +2,7 @@ package api
 
 import (
 	"github.com/9maf4you/firewall/middleware"
+	"github.com/9maf4you/firewall/settings"
 	jwtware "github.com/gofiber/contrib/jwt"
 	"github.com/gofiber/fiber/v2"
 )
@@ -9,9 +10,14 @@ import (
 func InitApp() *fiber.App {
 	app := fiber.New()
 
-	app.Get("/login", login)
+	//Access managment
+	app.Post("/api/v1/permission/policy/", AddPolicy)
+	app.Post("/api/v1/permission/resource2group/", AddResource2group)
+	app.Post("/api/v1/permission/user2role/", AddUser2Role)
+
+	app.Post("/login", login)
 	app.Use(jwtware.New(jwtware.Config{
-		SigningKey: jwtware.SigningKey{Key: []byte("secret")},
+		SigningKey: jwtware.SigningKey{Key: []byte(settings.YAF_JWT_SECRET)},
 	}))
 
 	// User's iface //
@@ -32,11 +38,6 @@ func InitApp() *fiber.App {
 
 	//Temporary
 	//app.Get("/api/v1/temp/:dst", GetRulesByDest) // it shouldn't be here
-
-	//Access managment
-	app.Post("/api/v1/permission/policy/", AddPolicy)
-	app.Post("/api/v1/permission/resource2group/", AddResource2group)
-	app.Post("/api/v1/permission/user2role/", AddUser2Role)
 
 	return app
 }
