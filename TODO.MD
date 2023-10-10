@@ -2,7 +2,7 @@
 ## Security
 - [x] Casbin прототип авторизации
 - [ ] Валидация входных данных
-- [ ] Auth прототип
+- [x] Auth прототип
 - [ ] SSL on endpoint
 - [ ] Auth jwt
 
