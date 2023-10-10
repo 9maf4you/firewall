@@ -6,8 +6,11 @@ build:
 
 
 run: build
-	./yaf &
+	YAF_JWT_SECRET=secret ./yaf &
 	sleep 3
+
+runfg:
+	YAF_JWT_SECRET=secret go run main.go
 
 
 kill:
@@ -17,7 +20,7 @@ kill:
 lc: kill clean
 	@$(MAKE) run
 	@$(MAKE) bsperm
-	hurl tests/hurl/rules_lifecycly.hurl --test
+	hurl tests/hurl/rules_lifecycly.hurl -v --test
 	@$(MAKE) kill
 	@$(MAKE) clean
 
