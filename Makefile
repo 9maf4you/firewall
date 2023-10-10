@@ -1,5 +1,3 @@
-include: .env
-
 all: lc test  kill clean
 
 

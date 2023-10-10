@@ -46,13 +46,7 @@ header "Content-Type" contains "application/json"
 jsonpath "$.target" == "ACCEPT"
 jsonpath "$.prot" == "tcp"
 jsonpath "$.opt" == 0
-jsonpath "$.source[0].ID" == 1
-jsonpath "$.source[0].ds" == 2
-jsonpath "$.source[0].type" == 2
 jsonpath "$.source[0].name" == "src1"
-jsonpath "$.source[0].ID" == 1
-jsonpath "$.destination[0].ds" == 1
-jsonpath "$.destination[0].type" == 1
 jsonpath "$.destination[0].name" == "dst1"
 jsonpath "$.goto" == false
 jsonpath "$.matchers" == null

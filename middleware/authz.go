@@ -5,12 +5,13 @@ import (
 	"github.com/9maf4you/firewall/databases"
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/gofiber/fiber/v2"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/sirupsen/logrus"
 )
 
 func AppAuthzByID(c *fiber.Ctx) error {
-	logrus.Warn("STARTS AUTHZ: AppAuthzByID")
-	defer logrus.Warn("STOPS AUTHZ: AppAuthzByID")
+	logrus.Info("STARTS AppAuthzByID")
+	defer logrus.Info("STOPS AppAuthzByID")
 
 	action := ""
 	switch string(c.Context().Request.Header.Method()) {
@@ -29,13 +30,12 @@ func AppAuthzByID(c *fiber.Ctx) error {
 		return c.SendStatus(fiber.StatusBadRequest)
 	}
 
-	//ug := c.Context().UserAgent() // TODO fix auth by user agent
 	dst, err := databases.GetDestByID(uint(id))
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
 
-	if permission.ReadPolicy(string(ug), dst, action) {
+	if permission.ReadPolicy(getUser(c), dst, action) {
 		return c.Next()
 	} else {
 		return c.SendStatus(fiber.StatusForbidden)
@@ -56,13 +56,21 @@ func AppAuthzByDstName(c *fiber.Ctx) error {
 	default:
 		return c.SendStatus(fiber.StatusMethodNotAllowed)
 	}
-	ug := c.Context().UserAgent() // TODO fix auth by user agent
+
 	r := fw.Rule{}
 	c.BodyParser(&r)
 	logrus.Error(r)
-	if permission.ReadPolicy(string(ug), r.Destination[0].Value, action) {
+	if permission.ReadPolicy(getUser(c), r.Destination[0].Value, action) {
 		return c.Next()
 	} else {
 		return c.SendStatus(fiber.StatusForbidden)
 	}
+}
+
+func getUser(c *fiber.Ctx) string {
+	user := c.Locals("user").(*jwt.Token)
+	claims := user.Claims.(jwt.MapClaims)
+	username := claims["name"].(string)
+	logrus.Infof("Current user is: %s", username)
+	return username
 }
