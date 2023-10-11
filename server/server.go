@@ -4,6 +4,7 @@ import (
 	"net"
 
 	"github.com/9maf4you/firewall/databases"
+	ds "github.com/9maf4you/firewall/datasources"
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/sirupsen/logrus"
 )
@@ -23,8 +24,9 @@ func Contained(fqdn string) ([]string, error) {
 }
 
 // Resolves entities to fqdns
-func Contains(entity string) ([]string, error) {
-	return []string{}, nil
+
+func ListResource(entity ds.DataSourceser) ([]string, error) {
+	return nil, nil
 }
 
 // get Rules from a DB
@@ -34,6 +36,7 @@ func GetRules(entity string) {
 
 // Main function for agents to return rules
 func Serve(addr string) (fw.Table, error) {
+
 	t := fw.Table{}
 	t.InitTable()
 	//do something ... such as resolving ip to fqdn
