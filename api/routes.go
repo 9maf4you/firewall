@@ -9,7 +9,7 @@ import (
 
 func InitApp() *fiber.App {
 	app := fiber.New()
-
+	app.Get("/test/:name", ListResource)
 	//Access managment
 	app.Post("/api/v1/permission/policy/", AddPolicy)
 	app.Post("/api/v1/permission/resource2group/", AddResource2group)
