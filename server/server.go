@@ -25,7 +25,7 @@ func Contained(fqdn string) ([]string, error) {
 
 // Resolves entities to fqdns
 
-func ListResource(entity ds.DataSourceser) ([]string, error) {
+func ListResource(entity ds.Resolver) ([]string, error) {
 	return nil, nil
 }
 

@@ -1,4 +1,4 @@
-package datasources
+package examples
 
 import "gorm.io/gorm"
 

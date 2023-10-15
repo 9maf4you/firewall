@@ -1,13 +1,8 @@
 package datasources
 
 import (
-	"github.com/9maf4you/firewall/databases"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
-)
-
-var (
-	db = databases.DB
 )
 
 type YafGroup struct {
@@ -30,25 +25,6 @@ func (g *YafGroup) Contains() ([]YafResource, error) {
 func (g *YafGroup) Add() ([]string, error) {
 	db.Create(&g).Debug()
 	return nil, nil
-}
-
-type YafResource struct {
-	gorm.Model
-	Type       uint   //ip network vlan fqdn
-	Name       string `gorm:"index:idx_name,unique"`
-	YafGroupID uint
-}
-
-func (r YafResource) Contained(entity string) ([]string, error) {
-	return nil, nil
-}
-
-func (r YafResource) Contains(entity string) ([]string, error) {
-	return nil, nil
-}
-
-func (r YafResource) IsHoster(entity string) (bool, error) {
-	return true, nil
 }
 
 func init() {
