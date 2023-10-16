@@ -1,8 +1,6 @@
 package datasources
 
 import (
-	"errors"
-
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -10,7 +8,7 @@ import (
 // TODO CONTRAIN RESTRINCT
 type YafGroup struct {
 	gorm.Model
-	Name     string        `gorm:"index:idx_name,unique" json:"name"`
+	Name     string        `gorm:"index:idx_yaf_group_name,unique" json:"name"`
 	Entities []YafResource `gorm:"ForeignKey:YafGroupID" json:"entities"`
 }
 
@@ -32,13 +30,19 @@ func (g YafGroup) Contains() ([]string, error) {
 }
 
 func (g YafGroup) Create() error {
-	//logrus.Info("YAGR", g)
 	return db.Create(&g).Debug().Error
 
 }
 
-func (g YafGroup) AddResource2Group(res YafResource) error {
-	return errors.New("error")
+// TODO если сабквари вернет пустоту yaf_group_id удалится
+func (g YafGroup) AddResource2Group(r YafResource) error {
+	db.Debug().Model(r).
+		Where("name = ?", r.Name).
+		Update("yaf_group_id",
+			db.Table("yaf_groups").
+				Select("id").
+				Where("name = ?", g.Name))
+	return nil
 }
 
 func init() {

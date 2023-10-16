@@ -7,12 +7,23 @@ import (
 type YafResource struct {
 	gorm.Model
 	Type       uint   //ip network vlan fqdn
-	Name       string `gorm:"index:idx_name,unique"`
+	Name       string `gorm:"index:idx_yaf_resource_name,unique"`
 	YafGroupID uint
 }
 
-func (r YafResource) Contained(entity string) ([]string, error) {
-	return nil, nil
+func (r YafResource) Contained() ([]string, error) {
+	grps := []YafGroup{}
+	result := db.Debug().
+		Select("yaf_groups.name").
+		Joins("JOIN yaf_resources ON yaf_resources.yaf_group_id == yaf_groups.id").
+		Where("yaf_resources.name = ?", r.Name).
+		Find(&grps)
+
+	list := []string{}
+	for _, grp := range grps {
+		list = append(list, grp.Name)
+	}
+	return list, result.Error
 }
 
 func (r YafResource) Contains() ([]string, error) {
@@ -21,17 +32,6 @@ func (r YafResource) Contains() ([]string, error) {
 
 func (r YafResource) Create() error {
 	return db.Create(&r).Debug().Error
-}
-
-// TODO если сабквари вернет пустоту yaf_group_id удалится
-func (r YafResource) AddResource2Group(group YafGroup) error {
-	db.Debug().Model(r).
-		Where("name = ?", r.Name).
-		Update("yaf_group_id",
-			db.Table("yaf_groups").
-				Select("id").
-				Where("name = ?", group.Name))
-	return nil
 }
 
 func init() {

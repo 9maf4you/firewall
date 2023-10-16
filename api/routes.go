@@ -10,7 +10,9 @@ import (
 func InitApp() *fiber.App {
 	app := fiber.New()
 	//Datasource Managment
-	app.Post("/api/v1/datasource/", NewGroup)
+	app.Post("/api/v1/datasource/:id/groups/", NewGroup)
+	app.Post("/api/v1/datasource/:id/resources/", NewResource)
+	app.Post("/api/v1/datasource/:id/groups/:yaf_res/:yaf_grp", AddResource2YafGroup)
 	//app.Get("/api/v1/datasource/:id/")
 
 	//Access managment
