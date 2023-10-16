@@ -25,7 +25,7 @@ func Contained(fqdn string) ([]string, error) {
 
 // Resolves entities to fqdns
 
-func ListResource(entity ds.Resolver) ([]string, error) {
+func ListResource(entity ds.YafManager) ([]string, error) {
 	return nil, nil
 }
 
@@ -50,7 +50,7 @@ func Serve(addr string) (fw.Table, error) {
 			t.Chains[0].AddRule(rule)
 		}
 	} else {
-		logrus.Error("SERVER ERROR")
+		logrus.Error("Package Server; func Serve()")
 		return t, err
 	}
 	return t, err
