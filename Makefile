@@ -39,6 +39,7 @@ test: kill clean
 	@$(MAKE) bsrule
 	hurl tests/hurl/rules.hurl --test
 	hurl tests/hurl/access.hurl --test
+	hurl tests/hurl/datasource.hurl --test
 	@$(MAKE) kill
 	@$(MAKE) clean
 	

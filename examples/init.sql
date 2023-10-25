@@ -1,4 +1,10 @@
-CREATE TABLE `sources` (`id` integer,`created_at` datetime,`updated_at` datetime,`deleted_at` datetime,`rule_id` integer,`data_source` integer,`type` integer,`value` text,PRIMARY KEY (`id`));
+CREATE TABLE `sources` (`id` integer,
+`created_at` datetime,`updated_at` datetime,`deleted_at` datetime,
+`rule_id` integer,
+`data_source` integer,
+`type` integer,
+`value` text,PRIMARY KEY (`id`));
+
 CREATE INDEX `idx_sources_deleted_at` ON `sources`(`deleted_at`);
 CREATE TABLE `destinations` (`id` integer,`created_at` datetime,`updated_at` datetime,`deleted_at` datetime,`rule_id` integer,`data_source` integer,`type` integer,`value` text,PRIMARY KEY (`id`));
 CREATE INDEX `idx_destinations_deleted_at` ON `destinations`(`deleted_at`);
