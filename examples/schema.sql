@@ -130,11 +130,11 @@ INSERT INTO netres2src values (1,1);
 INSERT INTO grp2dst values (3,1);
 
 
-
-SELECT rules.id, SRC_GROUP.src_name, SRC_NET_RES.src_name, rules.name, DST_GROUP.dst_name
+SELECT rules.id, SRC_GROUP.src_name, rules.name, DST_GROUP.dst_name
  FROM rules
- LEFT JOIN  (select grp2src.src_id, groups.name as src_name from groups join grp2src on groups.id = grp2src.grp_id) AS SRC_GROUP ON rules.id = SRC_GROUP.src_id
- LEFT JOIN  (select netres2src.src_id, netresources.name as src_name from netres2src join netresources on netresources.id = netres2src.netres_id) AS SRC_NET_RES ON rules.id = SRC_NET_RES.src_id
- LEFT JOIN  (select grp2dst.dst_id, groups.name as dst_name from groups join grp2dst on groups.id = grp2dst.grp_id) AS DST_GROUP on rules.id = DST_GROUP.dst_id;
-
-/*JOIN (select grp2dst.dst_id, groups.name as dst_name from groups join grp2dst on groups.id = grp2dst.grp_id) AS DST on rules.id = DST.dst_id;
+ LEFT JOIN  (
+    SELECT grp2src.src_id, groups.name as src_name from groups join grp2src on groups.id = grp2src.grp_id 
+    UNION 
+    SELECT netres2src.src_id, netresources.name::TEXT  as src_name  from netres2src join netresources on netresources.id = netres2src.netres_id
+ ) AS SRC_GROUP ON rules.id = SRC_GROUP.src_id
+LEFT JOIN  (select grp2dst.dst_id, groups.name as dst_name from groups join grp2dst on groups.id = grp2dst.grp_id) AS DST_GROUP on rules.id = DST_GROUP.dst_id;
