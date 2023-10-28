@@ -3,7 +3,8 @@
   - [Условия для определения чем является сущность группа или ресурс.](#условия-для-определения-чем-является-сущность-группа-или-ресурс)
     - [Ресурс](#ресурс)
     - [Группа](#группа)
-    - [](#)
+- [База](#база)
+  - [Запросы, которые нужно сделать к новой схеме](#запросы-которые-нужно-сделать-к-новой-схеме)
 
 # Принципы
 Host-Based Firewall как система построена на принципах владения хостом, 
@@ -46,4 +47,35 @@ Host-Based Firewall как система построена на принцип
 | Tags       | [ ]Resource          |
 | NetGroups  | [ ]Netowrks / [ ]IPs |
 
-### 
+# База
+## Запросы, которые нужно сделать к новой схеме
+```uml
+@startuml firstDiagram
+
+ip -> fqdn
+fqdn -> "contained()"
+"contained()" -> Alice
+"contained()" -> Alice2
+		
+@enduml
+```
+
+```go
+struct interface myifacer {
+  /* 
+  Сеть - это ресурс
+  ip тоже но с маской /32 
+  Имплементация этого метода - будет искать в таблице 
+  netresourses
+  */
+  NetContaned(ip) ([]NetResource, error)
+  
+  
+  NetContaned(ip) ([]NetResource, error)
+  NetContaned(ip) ([]NetResource, error)
+
+}
+func contained( iface string ) {
+
+}
+```

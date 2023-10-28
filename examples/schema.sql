@@ -1,3 +1,17 @@
+
+CREATE TABLE rules (
+    id INT PRIMARY KEY,
+    name TEXT,
+    CONSTRAINT rule_name_uniq_const UNIQUE(name)
+);
+
+CREATE TABLE tags (
+    id INT,
+    name TEXT,
+    CONSTRAINT tags_name_uniq_const UNIQUE(name),
+    CONSTRAINT tags_pk PRIMARY KEY(id)
+);
+
 CREATE TABLE groups (
     id INT,
     name TEXT,
@@ -5,33 +19,6 @@ CREATE TABLE groups (
     CONSTRAINT group_pk PRIMARY KEY(id)
 );
 
-
-/*CREATE SEQUENCE id_resources_seq;*/
-CREATE TABLE resources (
-    id INT PRIMARY KEY,
-    name TEXT,
-    group_id INT,
-    CONSTRAINT resources_name_uniq_const UNIQUE(name),
-    CONSTRAINT resources_fk 
-        FOREIGN KEY (group_id) REFERENCES groups(id)
-);
-
-/*
-проверка на FK. не должен создать
-insert into resources (id, name, group_id) values(1, 'name1', 1);
-insert into groups (id, name) values(1, 'name');
-*/
-
-
-
-
-
-
-CREATE TABLE rules (
-    id INT PRIMARY KEY,
-    name TEXT,
-    CONSTRAINT rule_name_uniq_const UNIQUE(name)
-);
 
 
 CREATE TABLE grp2src (
@@ -49,6 +36,35 @@ CREATE TABLE grp2dst (
     CONSTRAINT groups_fk FOREIGN KEY (grp_id) REFERENCES groups(id)
 );
 
+/*CREATE SEQUENCE id_resources_seq;*/
+CREATE TABLE resources (
+    id INT PRIMARY KEY,
+    name TEXT,
+    group_id INT,
+    tags_id INT,
+    CONSTRAINT resources_name_uniq_const UNIQUE(name),
+    CONSTRAINT resources_groups_fk 
+        FOREIGN KEY (group_id) REFERENCES groups(id),
+    CONSTRAINT resources_tags_fk 
+        FOREIGN KEY (tags_id) REFERENCES tags(id)
+);
+
+CREATE TABLE res2src (
+    res_id INT,
+    src_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
+    CONSTRAINT resources_fk FOREIGN KEY (res_id) REFERENCES resources(id)
+);
+
+CREATE TABLE res2dst (
+    res_id INT,
+    dst_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
+    CONSTRAINT resources_fk FOREIGN KEY (res_id) REFERENCES resources(id)
+);
+
+
+
 
 CREATE TABLE netgroups (
     id INT,
@@ -57,6 +73,20 @@ CREATE TABLE netgroups (
     CONSTRAINT netgroups_pk PRIMARY KEY(id)
 );
 
+CREATE TABLE netgrp2src (
+    netgrp_id INT,
+    src_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
+    CONSTRAINT net_groups_fk FOREIGN KEY (netgrp_id) REFERENCES netgroups(id)
+);
+
+
+CREATE TABLE netgrp2dst (
+    netgrp_id INT,
+    dst_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
+    CONSTRAINT net_groups_fk FOREIGN KEY (netgrp_id) REFERENCES netgroups(id)
+);
 
 /*CREATE SEQUENCE id_resources_seq;*/
 CREATE TABLE netresources (
@@ -75,31 +105,39 @@ CREATE TABLE netres2src (
     CONSTRAINT net_resources_fk FOREIGN KEY (netres_id) REFERENCES netresources(id)
 );
 
-CREATE TABLE netgrp2src (
-    netgrp_id INT,
-    src_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
-    CONSTRAINT net_groups_fk FOREIGN KEY (netgrp_id) REFERENCES netgroups(id)
-);
-
-
-CREATE TABLE res2src (
-    res_id INT,
-    src_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
-    CONSTRAINT resources_fk FOREIGN KEY (res_id) REFERENCES resources(id)
+CREATE TABLE netres2dst (
+    netres_id INT,
+    dst_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
+    CONSTRAINT net_resources_fk FOREIGN KEY (netres_id) REFERENCES netresources(id)
 );
 
 
 
+
+
+
+/*
+CREATE TABLE resources (
+    id INT PRIMARY KEY,
+    name TEXT,
+    group_id INT,
+    tags_id INT,
+    CONSTRAINT resources_name_uniq_const UNIQUE(name),
+    CONSTRAINT resources_groups_fk 
+        FOREIGN KEY (group_id) REFERENCES groups(id),
+    CONSTRAINT resources_tags_fk 
+        FOREIGN KEY (tags_id) REFERENCES tags(id)
+);
+*/
 
 
 
 /*Network and Network groups*/
+insert into netgroups (id, name) values(1, 'internal-networks');
+
 insert into netresources (id, name) values(1, '10.10.10.10/24');
 insert into netresources (id, name) values(2, '10.10.0.0/8');
-
-insert into netgroups (id, name) values(1, 'internal-networks');
 insert into netresources (id, name) values(1, '10.10.10.10');
 
 
