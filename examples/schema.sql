@@ -18,6 +18,22 @@ CREATE TABLE tags (
     CONSTRAINT tags_pk PRIMARY KEY(id)
 );
 
+
+CREATE TABLE tags2src (
+    tag_id INT,
+    src_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
+    CONSTRAINT tags_fk FOREIGN KEY (tag_id) REFERENCES tags(id)
+);
+
+
+CREATE TABLE tags2dst (
+    tag_id INT,
+    dst_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
+    CONSTRAINT tags_fk FOREIGN KEY (tag_id) REFERENCES tags(id)
+);
+
 CREATE TABLE groups (
     id INT,
     name TEXT,
@@ -133,21 +149,40 @@ CREATE TABLE netres2dst (
     4. `netgroups` could be related to many `netresources`
     5. `netresources` must have just one `netgroups`
 */
-insert into netgroups (id, name) values(1, 'internal-networks'); 
+BEGIN;
+insert into netgroups (id, name) values(1, 'internal-networks');    /* 1, */
 
-insert into netresources (id, name) values(1, '10.10.10.10/24');
-insert into netresources (id, name) values(2, '10.10.0.0/8');
-insert into netresources (id, name) values(1, '10.10.10.10');
-
+insert into netresources (id, name) values(1, '10.10.10.10/24');    /* 2, */
+insert into netresources (id, name) values(2, '10.10.0.0/8');       /* 2, */
+insert into netresources values(3, '10.10.10.10', 1);       /* 3, */
+insert into netresources values(4, '1.1.1.1', 1);       /* 3,4 */
+COMMIT;
 
 
 /*Resources and groups*/
+insert into groups (id, name) values(1, 'search-engines');
+insert into groups (id, name) values(2, 'vsc');
+insert into groups (id, name) values(3, 'fronetnd');
+
 insert into resources values(1, 'google.com');
 insert into resources values(2, 'yandex.ru');
+insert into resources values(3, 'bing.com');
 
-insert into groups values(1, 'search-engines', 1);
-insert into groups (id, name) values(2, 'src2');
-insert into groups (id, name) values(3, 'dst3');
+insert into resources values(4, 'cloudflare.com', NULL, 1);
+
+insert into resources values(5, 'github.com', 2);
+insert into resources values(6, 'gitlab.com', 2);
+
+
+/*Tags*/
+insert into tags (id, name) values(1, 'runet');
+insert into tags (id, name) values(2, 'usa');
+
+
+
+
+
+
 
 
 
@@ -166,12 +201,15 @@ INSERT INTO netres2src values (1,1);
 
 INSERT INTO grp2dst values (3,1);
 
+INSERT INTO tags2src values (1,1);
 
 SELECT rules.id, SRC_GROUP.src_name, rules.name, DST_GROUP.dst_name
  FROM rules
  LEFT JOIN  (
     SELECT grp2src.src_id, groups.name as src_name from groups join grp2src on groups.id = grp2src.grp_id 
-    UNION 
+        UNION 
+    SELECT tags2src.src_id, tags.name as src_name from tags join tags2src on tags.id = tags2src.tag_id
+        UNION 
     SELECT netres2src.src_id, netresources.name::TEXT  as src_name  from netres2src join netresources on netresources.id = netres2src.netres_id
  ) AS SRC_GROUP ON rules.id = SRC_GROUP.src_id
 LEFT JOIN  (select grp2dst.dst_id, groups.name as dst_name from groups join grp2dst on groups.id = grp2dst.grp_id) AS DST_GROUP on rules.id = DST_GROUP.dst_id;
