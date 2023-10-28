@@ -1,4 +1,10 @@
+/* 
+### TODO
+    1. create sequances to ID for every resource except many 2 many tables
+        tags, rules, groups, resources, netgroups, netresources
 
+### TODO 
+*/
 CREATE TABLE rules (
     id INT PRIMARY KEY,
     name TEXT,
@@ -88,7 +94,7 @@ CREATE TABLE netgrp2dst (
     CONSTRAINT net_groups_fk FOREIGN KEY (netgrp_id) REFERENCES netgroups(id)
 );
 
-/*CREATE SEQUENCE id_resources_seq;*/
+
 CREATE TABLE netresources (
     id INT PRIMARY KEY,
     name inet,
@@ -117,24 +123,17 @@ CREATE TABLE netres2dst (
 
 
 
-/*
-CREATE TABLE resources (
-    id INT PRIMARY KEY,
-    name TEXT,
-    group_id INT,
-    tags_id INT,
-    CONSTRAINT resources_name_uniq_const UNIQUE(name),
-    CONSTRAINT resources_groups_fk 
-        FOREIGN KEY (group_id) REFERENCES groups(id),
-    CONSTRAINT resources_tags_fk 
-        FOREIGN KEY (tags_id) REFERENCES tags(id)
-);
+
+
+/* ### Network and Network groups ### */
+/* 
+    1. `netgroups` must be exist without releations
+    2. `netresources` must be exist without releations
+    3. `netresources` could be exist with relation to `netgroups`
+    4. `netgroups` could be related to many `netresources`
+    5. `netresources` must have just one `netgroups`
 */
-
-
-
-/*Network and Network groups*/
-insert into netgroups (id, name) values(1, 'internal-networks');
+insert into netgroups (id, name) values(1, 'internal-networks'); 
 
 insert into netresources (id, name) values(1, '10.10.10.10/24');
 insert into netresources (id, name) values(2, '10.10.0.0/8');
