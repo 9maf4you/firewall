@@ -155,7 +155,8 @@ insert into netgroups (id, name) values(1, 'internal-networks');    /* 1, */
 insert into netresources (id, name) values(1, '10.10.10.10/24');    /* 2, */
 insert into netresources (id, name) values(2, '10.10.0.0/8');       /* 2, */
 insert into netresources values(3, '10.10.10.10', 1);       /* 3, */
-insert into netresources values(4, '1.1.1.1', 1);       /* 3,4 */
+insert into netresources values(4, '140.82.121.4', 1);       /* 3,4 */
+insert into netresources values(4, '140.82/8', 1);       /* 3,4 */
 COMMIT;
 
 
@@ -203,6 +204,14 @@ INSERT INTO grp2dst values (3,1);
 
 INSERT INTO tags2src values (1,1);
 
+
+insert into rules (id, name) values(2, 'rule2');
+INSERT INTO grp2src values (1,2);
+INSERT INTO grp2src values (2,2);
+INSERT INTO tags2src values (1,2);
+INSERT INTO grp2dst values (2,2);
+
+
 SELECT rules.id, SRC_GROUP.src_name, rules.name, DST_GROUP.dst_name
  FROM rules
  LEFT JOIN  (
@@ -212,4 +221,44 @@ SELECT rules.id, SRC_GROUP.src_name, rules.name, DST_GROUP.dst_name
         UNION 
     SELECT netres2src.src_id, netresources.name::TEXT  as src_name  from netres2src join netresources on netresources.id = netres2src.netres_id
  ) AS SRC_GROUP ON rules.id = SRC_GROUP.src_id
-LEFT JOIN  (select grp2dst.dst_id, groups.name as dst_name from groups join grp2dst on groups.id = grp2dst.grp_id) AS DST_GROUP on rules.id = DST_GROUP.dst_id;
+LEFT JOIN  (
+    SELECT grp2dst.dst_id, groups.name as dst_name from groups join grp2dst on groups.id = grp2dst.grp_id) 
+    AS DST_GROUP ON rules.id = DST_GROUP.dst_id;
+
+
+/* IP -> fqdn -> Contained 
+sends IP and fqdn to server
+PROBLEM here that I cast networks/ips as text and then return it as a text.
+which could be a problem to define in which table query for a dst.
++-------------------+
+| name              |
+|-------------------|
+| vsc               |
+| 140.82.0.0/8      |
+| 140.82.121.4/32   |
+| internal-networks |
+| usa               |
++-------------------+
+*/
+SELECT groups.name FROM
+    (select * from resources where name = 'github.com') as resource 
+JOIN groups 
+    ON resource.group_id = groups.id
+
+UNION
+    SELECT tags.name FROM
+        (select * from resources where name = 'github.com') as resource 
+    JOIN tags 
+        ON resource.tags_id = tags.id
+
+UNION
+    SELECT name::TEXT FROM 
+        (select name from netresources where name >>= '140.82.121.4'::INET) as resource
+
+UNION
+    SELECT netgroups.name FROM
+        (select * from netresources where name >>= '140.82.121.4'::INET) as resource 
+    JOIN netgroups 
+        ON resource.netgroup_id = netgroups.id
+
+
