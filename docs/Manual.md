@@ -170,6 +170,7 @@ Interface here because it could return []Tags or []Groups
 
 ### GroupManager Interface
 Interface here just to have possibility in future make a nested groups
+Meaning 
 | Types        | Contained          | Contains       | 
 |--------------|----------          |----------      |
 | Group        | []interface{}      | []Resource     |
