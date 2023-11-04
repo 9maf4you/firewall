@@ -324,7 +324,7 @@ SELECT groups.id, groups.name as groups FROM
              ON resource.group_id = groups.id;
 
 
-
+/* Contained by fqdn */
 SELECT rules.id as rule_id, groups.name, tags.name, netgroups.name, netresources.name, rules.name FROM grp2dst
     JOIN rules ON grp2dst.dst_id = rules.id AND
         (SELECT groups.id as groups FROM (select * from resources where name = 'gitlab.com') as resource
@@ -332,45 +332,32 @@ SELECT rules.id as rule_id, groups.name, tags.name, netgroups.name, netresources
 
 LEFT JOIN grp2src on rules.id = grp2src.src_id
 LEFT JOIN groups on grp2src.grp_id = groups.id
-
 LEFT JOIN res2src on rules.id = res2src.src_id
 LEFT JOIN resources on res2src.res_id = resources.id
-
 LEFT JOIN tags2src on rules.id = tags2src.src_id
 LEFT JOIN tags on tags2src.tag_id = tags.id
-
 LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
 LEFT JOIN netgroups on netgrp2src.netgrp_id = netgroups.id
-
 LEFT JOIN netres2src on rules.id = netres2src.src_id
 LEFT JOIN netresources on netres2src.netres_id = netresources.id;
 
 
-
-
-
-SELECT groups.id, groups.name as groups FROM
-    (select * from resources where name = 'github.com') as resource
-        JOIN groups
-             ON resource.group_id = groups.id;
-
-
-
+/* Contained by ip */
 SELECT rules.id as rule_id, groups.name, tags.name, netgroups.name, netresources.name, rules.name FROM netres2src
     JOIN rules ON netres2 .dst_id = rules.id AND
-    (SELECT groups.id as groups FROM (select * from resources where name = '192.168.90.117') as resource
-        JOIN groups ON resource.group_id = groups.id) = rules.id
+        (SELECT groups.id as groups FROM (select * from resources where name = '192.168.90.117') as resource
+    JOIN groups ON resource.group_id = groups.id) = rules.id
 
-    LEFT JOIN grp2src on rules.id = grp2src.src_id
-    LEFT JOIN groups on grp2src.grp_id = groups.id
-    LEFT JOIN res2src on rules.id = res2src.src_id
-    LEFT JOIN resources on res2src.res_id = resources.id
-    LEFT JOIN tags2src on rules.id = tags2src.src_id
-    LEFT JOIN tags on tags2src.tag_id = tags.id
-    LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
-    LEFT JOIN netgroups on netgrp2src.netgrp_id = netgroups.id
-    LEFT JOIN netres2src on rules.id = netres2src.src_id
-    LEFT JOIN netresources on netres2src.netres_id = netresources.id
+LEFT JOIN grp2src on rules.id = grp2src.src_id
+LEFT JOIN groups on grp2src.grp_id = groups.id
+LEFT JOIN res2src on rules.id = res2src.src_id
+LEFT JOIN resources on res2src.res_id = resources.id
+LEFT JOIN tags2src on rules.id = tags2src.src_id
+LEFT JOIN tags on tags2src.tag_id = tags.id
+LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
+LEFT JOIN netgroups on netgrp2src.netgrp_id = netgroups.id
+LEFT JOIN netres2src on rules.id = netres2src.src_id
+LEFT JOIN netresources on netres2src.netres_id = netresources.id
 
 
 
