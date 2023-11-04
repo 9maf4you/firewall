@@ -230,35 +230,161 @@ LEFT JOIN  (
 sends IP and fqdn to server
 PROBLEM here that I cast networks/ips as text and then return it as a text.
 which could be a problem to define in which table query for a dst.
-+-------------------+
-| name              |
-|-------------------|
-| vsc               |
-| 140.82.0.0/8      |
-| 140.82.121.4/32   |
-| internal-networks |
-| usa               |
-+-------------------+
-*/
-SELECT groups.name FROM
++----+-------------------+
+| id | name              |
+|----+-------------------|
+| 5  | 140.82.0.0/8      |
+| 2  | usa               |
+| 1  | internal-networks |
+| 4  | 140.82.121.4/32   |
+| 2  | vsc               |
++----+-------------------+
+SELECT 5
+Time: 0.016s
+Probably a good idea to split these requests.
+This will solve the problem with different types and same ID's as seen above.
+
+
+SELECT groups.id, groups.name as group_name FROM
     (select * from resources where name = 'github.com') as resource 
 JOIN groups 
     ON resource.group_id = groups.id
 
 UNION
-    SELECT tags.name FROM
+    SELECT tags.id as tags_id, tags.name FROM
         (select * from resources where name = 'github.com') as resource 
     JOIN tags 
         ON resource.tags_id = tags.id
 
 UNION
-    SELECT name::TEXT FROM 
-        (select name from netresources where name >>= '140.82.121.4'::INET) as resource
+    SELECT id, name::TEXT FROM 
+        (select id, name from netresources where name >>= '140.82.121.4'::INET) as resource
 
 UNION
-    SELECT netgroups.name FROM
+    SELECT netgroups.id, netgroups.name FROM
         (select * from netresources where name >>= '140.82.121.4'::INET) as resource 
     JOIN netgroups 
         ON resource.netgroup_id = netgroups.id
+*/
+
+
+/*
++----+--------+
+| id | groups |
+|----+--------|
+| 2  | vsc    |
++----+--------+
+SELECT 1
++----+------+
+| id | tags |
+|----+------|
+| 2  | usa  |
++----+------+
+SELECT 1
++----+-----------------+
+| id | networks        |
+|----+-----------------|
+| 4  | 140.82.121.4/32 |
+| 5  | 140.82.0.0/8    |
++----+-----------------+
+SELECT 2
++----+-------------------+
+| id | netgroups         |
+|----+-------------------|
+| 1  | internal-networks |
+| 1  | internal-networks |
++----+-------------------+
+SELECT 2
+*/
+
+SELECT groups.id, groups.name as groups FROM
+    (select * from resources where name = 'github.com') as resource 
+JOIN groups 
+    ON resource.group_id = groups.id;
+
+SELECT tags.id, tags.name as tags FROM
+    (select * from resources where name = 'github.com') as resource 
+JOIN tags 
+    ON resource.tags_id = tags.id;
+
+SELECT id, name::TEXT as networks FROM 
+    (select id, name from netresources where name >>= '140.82.121.4'::INET) as resource;
+
+SELECT netgroups.id, netgroups.name as netgroups FROM
+    (select * from netresources where name >>= '140.82.121.4'::INET) as resource 
+JOIN netgroups 
+    ON resource.netgroup_id = netgroups.id;
+
+
+/* fqdn -> ContaineS */
+
+SELECT groups.id, groups.name as groups FROM
+    (select * from resources where name = 'github.com') as resource
+        JOIN groups
+             ON resource.group_id = groups.id;
+
+
+
+SELECT rules.id as rule_id, groups.name, tags.name, netgroups.name, netresources.name, rules.name FROM grp2dst
+    JOIN rules ON grp2dst.dst_id = rules.id AND
+        (SELECT groups.id as groups FROM (select * from resources where name = 'gitlab.com') as resource
+    JOIN groups ON resource.group_id = groups.id) = rules.id
+
+LEFT JOIN grp2src on rules.id = grp2src.src_id
+LEFT JOIN groups on grp2src.grp_id = groups.id
+
+LEFT JOIN res2src on rules.id = res2src.src_id
+LEFT JOIN resources on res2src.res_id = resources.id
+
+LEFT JOIN tags2src on rules.id = tags2src.src_id
+LEFT JOIN tags on tags2src.tag_id = tags.id
+
+LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
+LEFT JOIN netgroups on netgrp2src.netgrp_id = netgroups.id
+
+LEFT JOIN netres2src on rules.id = netres2src.src_id
+LEFT JOIN netresources on netres2src.netres_id = netresources.id;
+
+
+
+
+
+SELECT groups.id, groups.name as groups FROM
+    (select * from resources where name = 'github.com') as resource
+        JOIN groups
+             ON resource.group_id = groups.id;
+
+
+
+SELECT rules.id as rule_id, groups.name, tags.name, netgroups.name, netresources.name, rules.name FROM netres2src
+    JOIN rules ON netres2 .dst_id = rules.id AND
+    (SELECT groups.id as groups FROM (select * from resources where name = '192.168.90.117') as resource
+        JOIN groups ON resource.group_id = groups.id) = rules.id
+
+    LEFT JOIN grp2src on rules.id = grp2src.src_id
+    LEFT JOIN groups on grp2src.grp_id = groups.id
+    LEFT JOIN res2src on rules.id = res2src.src_id
+    LEFT JOIN resources on res2src.res_id = resources.id
+    LEFT JOIN tags2src on rules.id = tags2src.src_id
+    LEFT JOIN tags on tags2src.tag_id = tags.id
+    LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
+    LEFT JOIN netgroups on netgrp2src.netgrp_id = netgroups.id
+    LEFT JOIN netres2src on rules.id = netres2src.src_id
+    LEFT JOIN netresources on netres2src.netres_id = netresources.id
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
