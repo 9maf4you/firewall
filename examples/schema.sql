@@ -154,9 +154,9 @@ insert into netgroups (id, name) values(1, 'internal-networks');    /* 1, */
 
 insert into netresources (id, name) values(1, '10.10.10.10/24');    /* 2, */
 insert into netresources (id, name) values(2, '10.10.0.0/8');       /* 2, */
-insert into netresources values(3, '10.10.10.10', 1);       /* 3, */
-insert into netresources values(4, '140.82.121.4', 1);       /* 3,4 */
-insert into netresources values(4, '140.82/8', 1);       /* 3,4 */
+insert into netresources (id, name, netgroup_id) values(3, '10.10.10.10', 1);       /* 3, */
+insert into netresources (id, name, netgroup_id) values(4, '140.82.121.4', 1);       /* 3,4 */
+insert into netresources (id, name, netgroup_id) values(5, '140.82/8', 1);       /* 3,4 */
 COMMIT;
 
 
@@ -171,8 +171,12 @@ insert into resources values(3, 'bing.com');
 
 insert into resources values(4, 'cloudflare.com', NULL, 1);
 
-insert into resources values(5, 'github.com', 2);
+insert into resources (id, name, group_id, tags_id) values(5, 'github.com', 2, NULL);
+UPDATE resources set tags_id = 2 where name = 'github.com';
+
 insert into resources values(6, 'gitlab.com', 2);
+UPDATE resources set tags_id = 2 where name = 'gitlab.com';
+
 
 
 /*Tags*/
@@ -201,6 +205,7 @@ INSERT INTO netgrp2src values (1,1);
 INSERT INTO netres2src values (1,1);
 
 INSERT INTO grp2dst values (3,1);
+INSERT INTO tags2dst (tag_id, dst_id) values (2,1);
 
 INSERT INTO tags2src values (1,1);
 
@@ -210,7 +215,10 @@ INSERT INTO grp2src values (1,2);
 INSERT INTO grp2src values (2,2);
 INSERT INTO tags2src values (1,2);
 INSERT INTO grp2dst values (2,2);
-
+INSERT INTO tags2dst values (2,2);
+INSERT INTO tags2dst values (2,2);
+INSERT INTO netres2dst values (4,2);
+INSERT INTO netres2dst values (5,2);
 
 SELECT rules.id, SRC_GROUP.src_name, rules.name, DST_GROUP.dst_name
  FROM rules
@@ -324,7 +332,8 @@ SELECT groups.id, groups.name as groups FROM
              ON resource.group_id = groups.id;
 
 
-/* Contained by fqdn */
+/* ContainS by fqdn for GROUPS only*/
+
 SELECT rules.id as rule_id, groups.name, tags.name, netgroups.name, netresources.name, rules.name FROM grp2dst
     JOIN rules ON grp2dst.dst_id = rules.id AND
         (SELECT groups.id as groups FROM (select * from resources where name = 'gitlab.com') as resource
@@ -342,31 +351,39 @@ LEFT JOIN netres2src on rules.id = netres2src.src_id
 LEFT JOIN netresources on netres2src.netres_id = netresources.id;
 
 
-/* Contained by ip */
-SELECT rules.id as rule_id, groups.name, tags.name, netgroups.name, netresources.name, rules.name FROM netres2src
-    JOIN rules ON netres2 .dst_id = rules.id AND
-        (SELECT groups.id as groups FROM (select * from resources where name = '192.168.90.117') as resource
-    JOIN groups ON resource.group_id = groups.id) = rules.id
+/* ContainS by fqdn for tags */
+SELECT rules.id, src_grp.name, src_tags.name, src_netgrp.name, src_res.name::inet, src_res.name, rules.name, dst_tags.name FROM tags2dst as tags_two_dst
+    JOIN rules ON tags_two_dst.dst_id = rules.id AND
+        (SELECT tags.id FROM (SELECT * from resources WHERE name = 'gitlab.com') as resource
+    JOIN tags ON resource.tags_id = tags.id) = rules.id
+    JOIN tags2dst on rules.id = tags2dst.dst_id -- OBTAINING DST
+    JOIN tags as dst_tags on tags2dst.tag_id = dst_tags.id -- OBTAINING DST
+    LEFT JOIN grp2src on rules.id = grp2src.src_id
+    LEFT JOIN groups as src_grp on grp2src.grp_id = src_grp.id
+    LEFT JOIN res2src on rules.id = res2src.src_id
+    LEFT JOIN resources as src_res on res2src.res_id = src_res.id
+    LEFT JOIN tags2src on rules.id = tags2src.src_id
+    LEFT JOIN tags as src_tags on tags2src.tag_id = src_tags.id
+    LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
+    LEFT JOIN netgroups as src_netgrp on netgrp2src.netgrp_id = src_netgrp.id
+    LEFT JOIN netres2src on rules.id = netres2src.src_id
+    LEFT JOIN netresources as src_netres on netres2src.netres_id = src_netres.id;
 
-LEFT JOIN grp2src on rules.id = grp2src.src_id
-LEFT JOIN groups on grp2src.grp_id = groups.id
-LEFT JOIN res2src on rules.id = res2src.src_id
-LEFT JOIN resources on res2src.res_id = resources.id
-LEFT JOIN tags2src on rules.id = tags2src.src_id
-LEFT JOIN tags on tags2src.tag_id = tags.id
-LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
-LEFT JOIN netgroups on netgrp2src.netgrp_id = netgroups.id
-LEFT JOIN netres2src on rules.id = netres2src.src_id
-LEFT JOIN netresources on netres2src.netres_id = netresources.id
-
-
-
-
-
-
-
-
-
+/* ContainS by IP for netresources */
+SELECT rules.id, src_grp.name, src_tags.name, src_netgrp.name, src_netres.name, src_res.name, rules.name, netres_dst.name FROM netres2dst
+    JOIN rules ON netres2dst.dst_id = rules.id -- OBTAINING DST
+    JOIN netresources as netres_dst on netres2dst.netres_id = netres_dst.id -- OBTAINING DST
+    AND netres_dst.name >>= '140.82.121.4'::inet -- OBTAINING DST
+    LEFT JOIN grp2src on rules.id = grp2src.src_id
+    LEFT JOIN groups as src_grp on grp2src.grp_id = src_grp.id
+    LEFT JOIN res2src on rules.id = res2src.src_id
+    LEFT JOIN resources as src_res on res2src.res_id = src_res.id
+    LEFT JOIN tags2src on rules.id = tags2src.src_id
+    LEFT JOIN tags as src_tags on tags2src.tag_id = src_tags.id
+    LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
+    LEFT JOIN netgroups as src_netgrp on netgrp2src.netgrp_id = src_netgrp.id
+    LEFT JOIN netres2src on rules.id = netres2src.src_id
+    LEFT JOIN netresources as src_netres on netres2src.netres_id = src_netres.id;
 
 
 
