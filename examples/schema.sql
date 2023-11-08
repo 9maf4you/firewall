@@ -44,8 +44,8 @@ CREATE TABLE groups (
 
 
 CREATE TABLE grp2src (
-    grp_id INT,
-    src_id INT,
+    grp_id INT NOT NULL,
+    src_id INT NOT NULL,
     CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
     CONSTRAINT groups_fk FOREIGN KEY (grp_id) REFERENCES groups(id)
 );
@@ -406,6 +406,38 @@ FROM netres2dst
 
 
 
+-- gets rule id by resource's name via GROUPS
+SELECT rules.id as id  FROM
+    (select * from resources where name = 'github.com') as resource
+        JOIN groups ON resource.group_id = groups.id
+    JOIN grp2dst on groups.id = grp2dst.grp_id
+    JOIN rules on rules.id = grp2dst.dst_id
+
+-- gets rule id by resource's name via RESOURCE
+UNION
+SELECT rules.id as id from resources
+    JOIN res2dst on resources.id = res2dst.res_id
+    JOIN rules on res2dst.dst_id = rules.id
+    AND resources.name = 'github.com'
+
+-- gets rule id by resource's name via TAGS
+UNION
+SELECT rules.id as id FROM
+    (select * from resources where name = 'github.com') as resource
+        JOIN tags ON resource.tags_id = tags.id
+        JOIN tags2dst on tags.id = tags2dst.tag_id
+        JOIN rules ON tags2dst.dst_id = rules.id
+
+-- gets rule id by resource's name via NETRESOURCE
+UNION
+SELECT rules.id as id from netresources
+    JOIN netres2dst on netresources.id = netres2dst.dst_id
+    JOIN rules on netres2dst.dst_id = rules.id
+    AND netresources.name >>= '140.82.121.4'::inet;
+
+
+
+
 
 
 /* Gets rules by id(s) */
@@ -450,4 +482,4 @@ LEFT JOIN netgroups as dst_netgrp on netgrp2dst.netgrp_id = dst_netgrp.id
 
 LEFT JOIN netres2dst on rules.id = netres2dst.dst_id
 LEFT JOIN netresources as dst_netres on netres2dst.netres_id = dst_netres.id
-where rules.id in (1);
+where rules.id in (1, 2);
