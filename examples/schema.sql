@@ -334,7 +334,7 @@ SELECT groups.id, groups.name as groups FROM
 
 /* ContainS by fqdn for GROUPS only*/
 
-SELECT rules.id as rule_id, groups.name, tags.name, netgroups.name, netresources.name, rules.name FROM grp2dst
+SELECT * FROM grp2dst
     JOIN rules ON grp2dst.dst_id = rules.id AND
         (SELECT groups.id as groups FROM (select * from resources where name = 'gitlab.com') as resource
     JOIN groups ON resource.group_id = groups.id) = rules.id
@@ -352,7 +352,14 @@ LEFT JOIN netresources on netres2src.netres_id = netresources.id;
 
 
 /* ContainS by fqdn for tags */
-SELECT rules.id, src_grp.name, src_tags.name, src_netgrp.name, src_res.name::inet, src_res.name, rules.name, dst_tags.name FROM tags2dst as tags_two_dst
+SELECT rules.id,
+       src_grp.name as src_grp,
+       src_tags.name as src_tags,
+       src_netgrp.name as src_netgrp,
+       src_res.name::inet as src_res,
+       src_res.name as src_res,
+       rules.name, dst_tags.name
+FROM tags2dst as tags_two_dst
     JOIN rules ON tags_two_dst.dst_id = rules.id AND
         (SELECT tags.id FROM (SELECT * from resources WHERE name = 'gitlab.com') as resource
     JOIN tags ON resource.tags_id = tags.id) = rules.id
@@ -367,10 +374,19 @@ SELECT rules.id, src_grp.name, src_tags.name, src_netgrp.name, src_res.name::ine
     LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
     LEFT JOIN netgroups as src_netgrp on netgrp2src.netgrp_id = src_netgrp.id
     LEFT JOIN netres2src on rules.id = netres2src.src_id
-    LEFT JOIN netresources as src_netres on netres2src.netres_id = src_netres.id;
+    LEFT JOIN netresources as src_netres on netres2src.netres_id = src_netres.id
 
-/* ContainS by IP for netresources */
-SELECT rules.id, src_grp.name, src_tags.name, src_netgrp.name, src_netres.name, src_res.name, rules.name, netres_dst.name FROM netres2dst
+union
+/* ContainS by IP for net-resources */
+SELECT rules.id,
+       src_grp.name as src_grp,
+       src_tags.name as src_tags,
+       src_netgrp.name as src_netgrp,
+       src_res.name::inet as src_res,
+       src_res.name as src_res,
+       rules.name,
+       netres_dst.name::TEXT as netres_dst
+FROM netres2dst
     JOIN rules ON netres2dst.dst_id = rules.id -- OBTAINING DST
     JOIN netresources as netres_dst on netres2dst.netres_id = netres_dst.id -- OBTAINING DST
     AND netres_dst.name >>= '140.82.121.4'::inet -- OBTAINING DST
@@ -392,3 +408,46 @@ SELECT rules.id, src_grp.name, src_tags.name, src_netgrp.name, src_netres.name, 
 
 
 
+/* Gets rules by id(s) */
+SELECT
+    rules.id,
+    src_grp.name as src_grp,
+    src_tags.name as src_tags,
+    src_netgrp.name as src_netgrp,
+    src_res.name as src_res,
+    src_netres.name::inet as src_netres,
+    rules.name,
+    dst_grp.name as dst_grp,
+    dst_tags.name as dst_tags,
+    dst_netgrp.name as dst_netgrp,
+    dst_res.name as dst_res,
+    dst_netres.name::inet as dst_netres
+FROM rules
+LEFT JOIN grp2src on rules.id = grp2src.src_id
+LEFT JOIN res2src on rules.id = res2src.src_id
+LEFT JOIN groups as src_grp on grp2src.grp_id = src_grp.id
+LEFT JOIN resources as src_res on res2src.res_id = src_res.id
+LEFT JOIN tags2src on rules.id = tags2src.src_id
+LEFT JOIN tags as src_tags on tags2src.tag_id = src_tags.id
+LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
+LEFT JOIN netgroups as src_netgrp on netgrp2src.netgrp_id = src_netgrp.id
+LEFT JOIN netres2src on rules.id = netres2src.src_id
+LEFT JOIN netresources as src_netres on netres2src.netres_id = src_netres.id
+
+
+
+LEFT JOIN grp2dst on rules.id = grp2dst.dst_id
+LEFT JOIN groups as dst_grp on grp2dst.grp_id = dst_grp.id
+
+LEFT JOIN res2dst on rules.id = res2dst.dst_id
+LEFT JOIN resources as dst_res on res2dst.res_id = dst_res.id
+
+LEFT JOIN tags2dst on rules.id = tags2dst.dst_id
+LEFT JOIN tags as dst_tags on tags2dst.tag_id = dst_tags.id
+
+LEFT JOIN netgrp2dst on rules.id = netgrp2dst.dst_id
+LEFT JOIN netgroups as dst_netgrp on netgrp2dst.netgrp_id = dst_netgrp.id
+
+LEFT JOIN netres2dst on rules.id = netres2dst.dst_id
+LEFT JOIN netresources as dst_netres on netres2dst.netres_id = dst_netres.id
+where rules.id in (1);
