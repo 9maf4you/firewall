@@ -44,8 +44,8 @@ CREATE TABLE groups (
 
 
 CREATE TABLE grp2src (
-    grp_id INT NOT NULL,
-    src_id INT NOT NULL,
+    grp_id INT, -- NOT NULL
+    src_id INT, -- NOT NULL
     CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
     CONSTRAINT groups_fk FOREIGN KEY (grp_id) REFERENCES groups(id)
 );
