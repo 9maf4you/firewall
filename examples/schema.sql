@@ -159,6 +159,8 @@ insert into netresources (id, name, netgroup_id) values(4, '140.82.121.4', 1);  
 insert into netresources (id, name, netgroup_id) values(5, '140.82/8', 1);       /* 3,4 */
 COMMIT;
 
+insert into netgroups (id, name) values(2, 'cvs-networks');    /* 1, */
+insert into netgrp2dst (netgrp_id, dst_id) values (1, 2);
 
 /*Resources and groups*/
 insert into groups (id, name) values(1, 'search-engines');
@@ -433,7 +435,15 @@ UNION
 SELECT rules.id as id from netresources
     JOIN netres2dst on netresources.id = netres2dst.dst_id
     JOIN rules on netres2dst.dst_id = rules.id
-    AND netresources.name >>= '140.82.121.4'::inet;
+    AND netresources.name >>= '140.82.121.4'::inet
+-- gets rule id by resource's name via NETGROUPS
+UNION
+SELECT r.id from netresources
+    JOIN netgroups on netresources.netgroup_id = netgroups.id
+    JOIN netgrp2dst n2d on netgroups.id = n2d.netgrp_id
+    JOIN rules r on n2d.dst_id = r.id
+    AND netresources.name && '140.82.121.4'::inet;
+
 
 
 
