@@ -167,7 +167,7 @@ insert into groups (id, name) values(1, 'search-engines');
 insert into groups (id, name) values(2, 'vsc');
 insert into groups (id, name) values(3, 'fronetnd');
 
-insert into resources values(1, 'google.com');
+insert into resources (name) values('google.com');
 insert into resources values(2, 'yandex.ru');
 insert into resources values(3, 'bing.com');
 
