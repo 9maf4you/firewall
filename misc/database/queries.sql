@@ -278,8 +278,24 @@ UNION
 */
 
 
+
+
 /*
-+----+--------+
+SELECT groups.id, groups.name as groups FROM
+    (select * from resources where name = 'github.com') as resource
+JOIN groups 
+    ON resource.group_id = groups.id;
+*/
+
+/*
+-- Получаю список групп, тегов, сетевых групп, ресурсов и сетевых ресурсов в которых
+-- Состоит IP и FQDN
+-- Method Contained
+-- На выходе получаю несколько таблиц
+-- Далее используя IDшники этих ресурсов я могу поJOIN-нить их на something2dst,
+-- чтобы получить ID правил
+
+ +----+--------+
 | id | groups |
 |----+--------|
 | 2  | vsc    |
@@ -305,19 +321,7 @@ SELECT 2
 | 1  | internal-networks |
 +----+-------------------+
 SELECT 2
-*/
-
-/*
-SELECT groups.id, groups.name as groups FROM
-    (select * from resources where name = 'github.com') as resource
-JOIN groups 
-    ON resource.group_id = groups.id;
-*/
-
-
--- Получаю список групп, тегов, сетевых групп, ресурсов и сетевых ресурсов в которых
--- Состоит IP и FQDN
--- Method Contained
+ */
 SELECT groups.id, groups.name as groups FROM resources
     JOIN groups ON resources.group_id = groups.id
     AND resources.name = 'github.com';
@@ -336,15 +340,8 @@ JOIN netgroups
     ON resource.netgroup_id = netgroups.id;
 
 
-/* fqdn -> ContaineS */
-
-SELECT groups.id, groups.name as groups FROM
-    (select * from resources where name = 'github.com') as resource
-        JOIN groups
-             ON resource.group_id = groups.id;
-
-
-/* ContainS by fqdn for GROUPS only*/
+/* LEGACY fqdn -> ContaineS
+/* LEGACY ContainS by fqdn for GROUPS only */
 
 SELECT * FROM grp2dst
     JOIN rules ON grp2dst.rules_id = rules.id AND
@@ -363,7 +360,7 @@ LEFT JOIN netres2src on rules.id = netres2src.rules_id
 LEFT JOIN netresources on netres2src.netresources_id = netresources.id;
 
 
-/* ContainS by fqdn for tags */
+/* LEGACY ContainS by fqdn for tags */
 SELECT rules.id,
        src_grp.name as src_grp,
        src_tags.name as src_tags,
@@ -413,13 +410,13 @@ FROM netres2dst
     LEFT JOIN netres2src on rules.id = netres2src.rules_id
     LEFT JOIN netresources as src_netres on netres2src.netresources_id = src_netres.id;
 
+LEGACY */
 
 
 
-
-
+/* fqdn -> ContaineS */
 -- gets rule id by resource's name via GROUPS
-SELECT rules.id as id  FROM
+SELECT rules.id as id FROM
     (select * from resources where name = 'github.com') as resource
         JOIN groups ON resource.group_id = groups.id
     JOIN grp2dst on groups.id = grp2dst.groups_id
@@ -461,7 +458,10 @@ SELECT r.id from netresources
 
 
 
-/* Gets rules by id(s) */
+/*
+Использя
+Gets rules by id(s)
+*/
 SELECT
     rules.id,
     src_grp.name as src_grp,

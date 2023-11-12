@@ -22,7 +22,7 @@ func InitApp() *fiber.App {
 
 	app.Post("/login", login)
 	app.Use(jwtware.New(jwtware.Config{
-		SigningKey: jwtware.SigningKey{Key: []byte(settings.YAF_JWT_SECRET)},
+		SigningKey: jwtware.SigningKey{Key: []byte(settings.YafJwtSecret)},
 	}))
 
 	// User's iface //

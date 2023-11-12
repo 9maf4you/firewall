@@ -7,26 +7,50 @@ import (
 )
 
 var (
-	YAF_JWT_SECRET string
+	DBConf Db
 )
 
-func GetJWTSecret() {
-	YAF_JWT_SECRET = os.Getenv("YAF_JWT_SECRET")
-	if YAF_JWT_SECRET == "" {
-		logrus.Fatal("Secret for jwt is not found. Set up YAF_JWT_SECRET")
+type Config struct {
+	YafJwtSecret string
+}
+
+type Db struct {
+	YafDbPassword string
+	YafDbUser     string
+	YafDbPort     string
+	YafDbHost     string
+}
+
+func (c *Config) GetJWTSecret() {
+	c.YafJwtSecret = os.Getenv("YafJwtSecret")
+	if c.YafJwtSecret == "" {
+		logrus.Error("Secret for jwt is not found. Set up YafJwtSecret")
 	}
 }
 
-func GetDbPassword() {
-	YAF_JWT_SECRET = os.Getenv("YAF_DB_PASSWORD")
-	if YAF_JWT_SECRET == "" {
-		logrus.Fatal("YAF_DB_PASSWORD is not set")
+func (c *Db) getDbPassword() {
+	c.YafDbPassword = os.Getenv("YAF_DB_PASSWORD")
+	if c.YafDbPassword == "" {
+		logrus.Warn("YAF_DB_PASSWORD is not set")
+		logrus.Warn("Going to default")
+		c.YafDbPassword = "12345"
 	}
 }
 
-func GetDbUser() {
-	YAF_JWT_SECRET = os.Getenv("YAF_DB_USER")
-	if YAF_JWT_SECRET == "" {
-		logrus.Fatal("YAF_DB_USER is not set")
+func (c *Db) getDbUser() {
+	c.YafDbUser = os.Getenv("YAF_DB_USER")
+	if c.YafDbUser == "" {
+		logrus.Warn("YAF_DB_USER is not set")
+		logrus.Warn("Going to default")
+		c.YafDbUser = "postgres"
 	}
+}
+
+func init() {
+	c := Config{}
+	c.GetJWTSecret()
+	db := Db{}
+	db.getDbPassword()
+	db.getDbUser()
+	DBConf = db
 }
