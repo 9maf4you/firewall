@@ -20,17 +20,17 @@ CREATE TABLE tags (
 
 
 CREATE TABLE tags2src (
-    tag_id INT,
-    src_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
-    CONSTRAINT tags_fk FOREIGN KEY (tag_id) REFERENCES tags(id)
+                          tags_id INT,
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT tags_fk FOREIGN KEY (tags_id) REFERENCES tags(id)
 );
 
 
 CREATE TABLE tags2dst (
     tag_id INT,
-    dst_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
     CONSTRAINT tags_fk FOREIGN KEY (tag_id) REFERENCES tags(id)
 );
 
@@ -44,18 +44,18 @@ CREATE TABLE groups (
 
 
 CREATE TABLE grp2src (
-    grp_id INT, -- NOT NULL
-    src_id INT, -- NOT NULL
-    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
-    CONSTRAINT groups_fk FOREIGN KEY (grp_id) REFERENCES groups(id)
+                         groups_id INT, -- NOT NULL
+    rules_id INT, -- NOT NULL
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT groups_fk FOREIGN KEY (groups_id) REFERENCES groups(id)
 );
 
 
 CREATE TABLE grp2dst (
-    grp_id INT,
-    dst_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
-    CONSTRAINT groups_fk FOREIGN KEY (grp_id) REFERENCES groups(id)
+    groups_id INT,
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT groups_fk FOREIGN KEY (groups_id) REFERENCES groups(id)
 );
 
 /*CREATE SEQUENCE id_resources_seq;*/
@@ -72,17 +72,17 @@ CREATE TABLE resources (
 );
 
 CREATE TABLE res2src (
-    res_id INT,
-    src_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
-    CONSTRAINT resources_fk FOREIGN KEY (res_id) REFERENCES resources(id)
+    resources_id INT,
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT resources_fk FOREIGN KEY (resources_id) REFERENCES resources(id)
 );
 
 CREATE TABLE res2dst (
-    res_id INT,
-    dst_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
-    CONSTRAINT resources_fk FOREIGN KEY (res_id) REFERENCES resources(id)
+    resources_id INT,
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT resources_fk FOREIGN KEY (resources_id) REFERENCES resources(id)
 );
 
 
@@ -96,18 +96,18 @@ CREATE TABLE netgroups (
 );
 
 CREATE TABLE netgrp2src (
-    netgrp_id INT,
-    src_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
-    CONSTRAINT net_groups_fk FOREIGN KEY (netgrp_id) REFERENCES netgroups(id)
+                            netgroups_id INT,
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT net_groups_fk FOREIGN KEY (netgroups_id) REFERENCES netgroups(id)
 );
 
 
 CREATE TABLE netgrp2dst (
-    netgrp_id INT,
-    dst_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
-    CONSTRAINT net_groups_fk FOREIGN KEY (netgrp_id) REFERENCES netgroups(id)
+    netgroups_id INT,
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT net_groups_fk FOREIGN KEY (netgroups_id) REFERENCES netgroups(id)
 );
 
 
@@ -121,17 +121,17 @@ CREATE TABLE netresources (
 );
 
 CREATE TABLE netres2src (
-    netres_id INT,
-    src_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES rules(id),
-    CONSTRAINT net_resources_fk FOREIGN KEY (netres_id) REFERENCES netresources(id)
+    netresources_id INT,
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT net_resources_fk FOREIGN KEY (netresources_id) REFERENCES netresources(id)
 );
 
 CREATE TABLE netres2dst (
-    netres_id INT,
-    dst_id INT,
-    CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES rules(id),
-    CONSTRAINT net_resources_fk FOREIGN KEY (netres_id) REFERENCES netresources(id)
+                            netresources_id INT,
+    rules_id INT,
+    CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
+    CONSTRAINT net_resources_fk FOREIGN KEY (netresources_id) REFERENCES netresources(id)
 );
 
 
@@ -160,7 +160,7 @@ insert into netresources (id, name, netgroup_id) values(5, '140.82/8', 1);      
 COMMIT;
 
 insert into netgroups (id, name) values(2, 'cvs-networks');    /* 1, */
-insert into netgrp2dst (netgrp_id, dst_id) values (1, 2);
+insert into netgrp2dst (netgroups_id, dst_id) values (1, 2);
 
 /*Resources and groups*/
 insert into groups (id, name) values(1, 'search-engines');
@@ -225,15 +225,15 @@ INSERT INTO netres2dst values (5,2);
 SELECT rules.id, SRC_GROUP.src_name, rules.name, DST_GROUP.dst_name
  FROM rules
  LEFT JOIN  (
-    SELECT grp2src.src_id, groups.name as src_name from groups join grp2src on groups.id = grp2src.grp_id 
+    SELECT grp2src.rules_id, groups.name as src_name from groups join grp2src on groups.id = grp2src.groups_id 
         UNION 
-    SELECT tags2src.src_id, tags.name as src_name from tags join tags2src on tags.id = tags2src.tag_id
+    SELECT tags2src.rules_id, tags.name as src_name from tags join tags2src on tags.id = tags2src.tags_id
         UNION 
-    SELECT netres2src.src_id, netresources.name::TEXT  as src_name  from netres2src join netresources on netresources.id = netres2src.netres_id
- ) AS SRC_GROUP ON rules.id = SRC_GROUP.src_id
+    SELECT netres2src.rules_id, netresources.name::TEXT  as src_name  from netres2src join netresources on netresources.id = netres2src.netresources_id
+ ) AS SRC_GROUP ON rules.id = SRC_GROUP.rules_id
 LEFT JOIN  (
-    SELECT grp2dst.dst_id, groups.name as dst_name from groups join grp2dst on groups.id = grp2dst.grp_id) 
-    AS DST_GROUP ON rules.id = DST_GROUP.dst_id;
+    SELECT grp2dst.rules_id, groups.name as dst_name from groups join grp2dst on groups.id = grp2dst.groups_id)
+    AS DST_GROUP ON rules.id = DST_GROUP.rules_id;
 
 
 /* IP -> fqdn -> Contained 
@@ -307,15 +307,25 @@ SELECT 2
 SELECT 2
 */
 
+/*
 SELECT groups.id, groups.name as groups FROM
-    (select * from resources where name = 'github.com') as resource 
+    (select * from resources where name = 'github.com') as resource
 JOIN groups 
     ON resource.group_id = groups.id;
+*/
 
-SELECT tags.id, tags.name as tags FROM
-    (select * from resources where name = 'github.com') as resource 
-JOIN tags 
-    ON resource.tags_id = tags.id;
+
+-- Получаю список групп, тегов, сетевых групп, ресурсов и сетевых ресурсов в которых
+-- Состоит IP и FQDN
+-- Method Contained
+SELECT groups.id, groups.name as groups FROM resources
+    JOIN groups ON resources.group_id = groups.id
+    AND resources.name = 'github.com';
+
+SELECT tags.id, tags.name as tags from resources
+    JOIN res2tags on resources.id = res2tags.resources_id
+    JOIN tags on tags_id = tags.id
+    AND resources.name = 'github.com';
 
 SELECT id, name::TEXT as networks FROM 
     (select id, name from netresources where name >>= '140.82.121.4'::INET) as resource;
@@ -337,20 +347,20 @@ SELECT groups.id, groups.name as groups FROM
 /* ContainS by fqdn for GROUPS only*/
 
 SELECT * FROM grp2dst
-    JOIN rules ON grp2dst.dst_id = rules.id AND
+    JOIN rules ON grp2dst.rules_id = rules.id AND
         (SELECT groups.id as groups FROM (select * from resources where name = 'gitlab.com') as resource
     JOIN groups ON resource.group_id = groups.id) = rules.id
 
-LEFT JOIN grp2src on rules.id = grp2src.src_id
-LEFT JOIN groups on grp2src.grp_id = groups.id
-LEFT JOIN res2src on rules.id = res2src.src_id
-LEFT JOIN resources on res2src.res_id = resources.id
-LEFT JOIN tags2src on rules.id = tags2src.src_id
-LEFT JOIN tags on tags2src.tag_id = tags.id
-LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
-LEFT JOIN netgroups on netgrp2src.netgrp_id = netgroups.id
-LEFT JOIN netres2src on rules.id = netres2src.src_id
-LEFT JOIN netresources on netres2src.netres_id = netresources.id;
+LEFT JOIN grp2src on rules.id = grp2src.rules_id
+LEFT JOIN groups on grp2src.groups_id = groups.id
+LEFT JOIN res2src on rules.id = res2src.rules_id
+LEFT JOIN resources on res2src.resources_id = resources.id
+LEFT JOIN tags2src on rules.id = tags2src.rules_id
+LEFT JOIN tags on tags2src.tags_id = tags.id
+LEFT JOIN netgrp2src on rules.id = netgrp2src.rules_id
+LEFT JOIN netgroups on netgrp2src.netgroups_id = netgroups.id
+LEFT JOIN netres2src on rules.id = netres2src.rules_id
+LEFT JOIN netresources on netres2src.netresources_id = netresources.id;
 
 
 /* ContainS by fqdn for tags */
@@ -362,21 +372,21 @@ SELECT rules.id,
        src_res.name as src_res,
        rules.name, dst_tags.name
 FROM tags2dst as tags_two_dst
-    JOIN rules ON tags_two_dst.dst_id = rules.id AND
+    JOIN rules ON tags_two_dst.rules_id = rules.id AND
         (SELECT tags.id FROM (SELECT * from resources WHERE name = 'gitlab.com') as resource
     JOIN tags ON resource.tags_id = tags.id) = rules.id
-    JOIN tags2dst on rules.id = tags2dst.dst_id -- OBTAINING DST
+    JOIN tags2dst on rules.id = tags2dst.rules_id -- OBTAINING DST
     JOIN tags as dst_tags on tags2dst.tag_id = dst_tags.id -- OBTAINING DST
-    LEFT JOIN grp2src on rules.id = grp2src.src_id
-    LEFT JOIN groups as src_grp on grp2src.grp_id = src_grp.id
-    LEFT JOIN res2src on rules.id = res2src.src_id
-    LEFT JOIN resources as src_res on res2src.res_id = src_res.id
-    LEFT JOIN tags2src on rules.id = tags2src.src_id
-    LEFT JOIN tags as src_tags on tags2src.tag_id = src_tags.id
-    LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
-    LEFT JOIN netgroups as src_netgrp on netgrp2src.netgrp_id = src_netgrp.id
-    LEFT JOIN netres2src on rules.id = netres2src.src_id
-    LEFT JOIN netresources as src_netres on netres2src.netres_id = src_netres.id
+    LEFT JOIN grp2src on rules.id = grp2src.rules_id
+    LEFT JOIN groups as src_grp on grp2src.groups_id = src_grp.id
+    LEFT JOIN res2src on rules.id = res2src.rules_id
+    LEFT JOIN resources as src_res on res2src.resources_id = src_res.id
+    LEFT JOIN tags2src on rules.id = tags2src.rules_id
+    LEFT JOIN tags as src_tags on tags2src.tags_id = src_tags.id
+    LEFT JOIN netgrp2src on rules.id = netgrp2src.rules_id
+    LEFT JOIN netgroups as src_netgrp on netgrp2src.netgroups_id = src_netgrp.id
+    LEFT JOIN netres2src on rules.id = netres2src.rules_id
+    LEFT JOIN netresources as src_netres on netres2src.netresources_id = src_netres.id
 
 union
 /* ContainS by IP for net-resources */
@@ -389,19 +399,19 @@ SELECT rules.id,
        rules.name,
        netres_dst.name::TEXT as netres_dst
 FROM netres2dst
-    JOIN rules ON netres2dst.dst_id = rules.id -- OBTAINING DST
+    JOIN rules ON netres2dst.rules_id = rules.id -- OBTAINING DST
     JOIN netresources as netres_dst on netres2dst.netres_id = netres_dst.id -- OBTAINING DST
     AND netres_dst.name >>= '140.82.121.4'::inet -- OBTAINING DST
-    LEFT JOIN grp2src on rules.id = grp2src.src_id
-    LEFT JOIN groups as src_grp on grp2src.grp_id = src_grp.id
-    LEFT JOIN res2src on rules.id = res2src.src_id
-    LEFT JOIN resources as src_res on res2src.res_id = src_res.id
-    LEFT JOIN tags2src on rules.id = tags2src.src_id
-    LEFT JOIN tags as src_tags on tags2src.tag_id = src_tags.id
-    LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
-    LEFT JOIN netgroups as src_netgrp on netgrp2src.netgrp_id = src_netgrp.id
-    LEFT JOIN netres2src on rules.id = netres2src.src_id
-    LEFT JOIN netresources as src_netres on netres2src.netres_id = src_netres.id;
+    LEFT JOIN grp2src on rules.id = grp2src.rules_id
+    LEFT JOIN groups as src_grp on grp2src.groups_id = src_grp.id
+    LEFT JOIN res2src on rules.id = res2src.rules_id
+    LEFT JOIN resources as src_res on res2src.resources_id = src_res.id
+    LEFT JOIN tags2src on rules.id = tags2src.rules_id
+    LEFT JOIN tags as src_tags on tags2src.tags_id = src_tags.id
+    LEFT JOIN netgrp2src on rules.id = netgrp2src.rules_id
+    LEFT JOIN netgroups as src_netgrp on netgrp2src.netgroups_id = src_netgrp.id
+    LEFT JOIN netres2src on rules.id = netres2src.rules_id
+    LEFT JOIN netresources as src_netres on netres2src.netresources_id = src_netres.id;
 
 
 
@@ -412,36 +422,37 @@ FROM netres2dst
 SELECT rules.id as id  FROM
     (select * from resources where name = 'github.com') as resource
         JOIN groups ON resource.group_id = groups.id
-    JOIN grp2dst on groups.id = grp2dst.grp_id
-    JOIN rules on rules.id = grp2dst.dst_id
+    JOIN grp2dst on groups.id = grp2dst.groups_id
+    JOIN rules on rules.id = grp2dst.rules_id
 
 -- gets rule id by resource's name via RESOURCE
 UNION
 SELECT rules.id as id from resources
-    JOIN res2dst on resources.id = res2dst.res_id
-    JOIN rules on res2dst.dst_id = rules.id
+    JOIN res2dst on resources.id = res2dst.resources_id
+    JOIN rules on res2dst.rules_id = rules.id
     AND resources.name = 'github.com'
 
 -- gets rule id by resource's name via TAGS
 UNION
-SELECT rules.id as id FROM
-    (select * from resources where name = 'github.com') as resource
-        JOIN tags ON resource.tags_id = tags.id
-        JOIN tags2dst on tags.id = tags2dst.tag_id
-        JOIN rules ON tags2dst.dst_id = rules.id
+SELECT rules.id from resources
+    JOIN res2tags on resources.id = res2tags.resources_id
+    JOIN tags on res2tags.tags_id = tags.id
+    JOIN tags2dst on tags.id = tags2dst.tags_id
+    JOIN rules on tags2dst.rules_id = rules.id
+    AND resources.name = 'github.com'
 
 -- gets rule id by resource's name via NETRESOURCE
 UNION
 SELECT rules.id as id from netresources
-    JOIN netres2dst on netresources.id = netres2dst.dst_id
-    JOIN rules on netres2dst.dst_id = rules.id
+    JOIN netres2dst on netresources.id = netres2dst.rules_id
+    JOIN rules on netres2dst.rules_id = rules.id
     AND netresources.name >>= '140.82.121.4'::inet
 -- gets rule id by resource's name via NETGROUPS
 UNION
 SELECT r.id from netresources
     JOIN netgroups on netresources.netgroup_id = netgroups.id
-    JOIN netgrp2dst n2d on netgroups.id = n2d.netgrp_id
-    JOIN rules r on n2d.dst_id = r.id
+    JOIN netgrp2dst n2d on netgroups.id = n2d.netgroups_id
+    JOIN rules r on n2d.rules_id = r.id
     AND netresources.name && '140.82.121.4'::inet;
 
 
@@ -465,31 +476,31 @@ SELECT
     dst_res.name as dst_res,
     dst_netres.name::inet as dst_netres
 FROM rules
-LEFT JOIN grp2src on rules.id = grp2src.src_id
-LEFT JOIN res2src on rules.id = res2src.src_id
-LEFT JOIN groups as src_grp on grp2src.grp_id = src_grp.id
-LEFT JOIN resources as src_res on res2src.res_id = src_res.id
-LEFT JOIN tags2src on rules.id = tags2src.src_id
-LEFT JOIN tags as src_tags on tags2src.tag_id = src_tags.id
-LEFT JOIN netgrp2src on rules.id = netgrp2src.src_id
-LEFT JOIN netgroups as src_netgrp on netgrp2src.netgrp_id = src_netgrp.id
-LEFT JOIN netres2src on rules.id = netres2src.src_id
-LEFT JOIN netresources as src_netres on netres2src.netres_id = src_netres.id
+LEFT JOIN grp2src on rules.id = grp2src.rules_id
+LEFT JOIN res2src on rules.id = res2src.rules_id
+LEFT JOIN groups as src_grp on grp2src.groups_id = src_grp.id
+LEFT JOIN resources as src_res on res2src.resources_id = src_res.id
+LEFT JOIN tags2src on rules.id = tags2src.rules_id
+LEFT JOIN tags as src_tags on tags2src.tags_id = src_tags.id
+LEFT JOIN netgrp2src on rules.id = netgrp2src.rules_id
+LEFT JOIN netgroups as src_netgrp on netgrp2src.netgroups_id = src_netgrp.id
+LEFT JOIN netres2src on rules.id = netres2src.rules_id
+LEFT JOIN netresources as src_netres on netres2src.netresources_id = src_netres.id
 
 
 
-LEFT JOIN grp2dst on rules.id = grp2dst.dst_id
-LEFT JOIN groups as dst_grp on grp2dst.grp_id = dst_grp.id
+LEFT JOIN grp2dst on rules.id = grp2dst.rules_id
+LEFT JOIN groups as dst_grp on grp2dst.rules_id = dst_grp.id
 
-LEFT JOIN res2dst on rules.id = res2dst.dst_id
-LEFT JOIN resources as dst_res on res2dst.res_id = dst_res.id
+LEFT JOIN res2dst on rules.id = res2dst.rules_id
+LEFT JOIN resources as dst_res on res2dst.resources_id = dst_res.id
 
-LEFT JOIN tags2dst on rules.id = tags2dst.dst_id
-LEFT JOIN tags as dst_tags on tags2dst.tag_id = dst_tags.id
+LEFT JOIN tags2dst on rules.id = tags2dst.rules_id
+LEFT JOIN tags as dst_tags on tags2dst.tags_id = dst_tags.id
 
-LEFT JOIN netgrp2dst on rules.id = netgrp2dst.dst_id
-LEFT JOIN netgroups as dst_netgrp on netgrp2dst.netgrp_id = dst_netgrp.id
+LEFT JOIN netgrp2dst on rules.id = netgrp2dst.rules_id
+LEFT JOIN netgroups as dst_netgrp on netgrp2dst.netgroups_id = dst_netgrp.id
 
-LEFT JOIN netres2dst on rules.id = netres2dst.dst_id
-LEFT JOIN netresources as dst_netres on netres2dst.netres_id = dst_netres.id
+LEFT JOIN netres2dst on rules.id = netres2dst.rules_id
+LEFT JOIN netresources as dst_netres on netres2dst.netresources_id = dst_netres.id
 where rules.id in (1, 2);
