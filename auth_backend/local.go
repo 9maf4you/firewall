@@ -10,7 +10,7 @@ import (
 )
 
 var (
-	db = databases.DB
+	db = databases.PGDB
 )
 
 func init() {

@@ -160,7 +160,7 @@ insert into netresources (id, name, netgroup_id) values(5, '140.82/8', 1);      
 COMMIT;
 
 insert into netgroups (id, name) values(2, 'cvs-networks');    /* 1, */
-insert into netgrp2dst (netgroups_id, dst_id) values (1, 2);
+insert into netgrp2dst (netgroups_id, rules_id) values(2, 1);    /* 1, */
 
 /*Resources and groups*/
 insert into groups (id, name) values(1, 'search-engines');
@@ -207,7 +207,7 @@ INSERT INTO netgrp2src values (1,1);
 INSERT INTO netres2src values (1,1);
 
 INSERT INTO grp2dst values (3,1);
-INSERT INTO tags2dst (tag_id, dst_id) values (2,1);
+INSERT INTO tags2dst (tag_id, rules_id) values (2,1);
 
 INSERT INTO tags2src values (1,1);
 
@@ -434,7 +434,7 @@ UNION
 SELECT rules.id from resources
     JOIN res2tags on resources.id = res2tags.resources_id
     JOIN tags on res2tags.tags_id = tags.id
-    JOIN tags2dst on tags.id = tags2dst.tags_id
+    JOIN tags2dst on tags.id = tags2dst.tag_id
     JOIN rules on tags2dst.rules_id = rules.id
     AND resources.name = 'github.com'
 
@@ -496,7 +496,7 @@ LEFT JOIN res2dst on rules.id = res2dst.rules_id
 LEFT JOIN resources as dst_res on res2dst.resources_id = dst_res.id
 
 LEFT JOIN tags2dst on rules.id = tags2dst.rules_id
-LEFT JOIN tags as dst_tags on tags2dst.tags_id = dst_tags.id
+LEFT JOIN tags as dst_tags on tags2dst.tag_id = dst_tags.id
 
 LEFT JOIN netgrp2dst on rules.id = netgrp2dst.rules_id
 LEFT JOIN netgroups as dst_netgrp on netgrp2dst.netgroups_id = dst_netgrp.id
