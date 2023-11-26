@@ -7,7 +7,7 @@ import (
 
 type Groups struct {
 	gorm.Model
-	Name     string  `gorm:"unique" json:"name"`
+	Name     string  `gorm:"unique;not null" json:"name"`
 	RulesSrc []Rules `gorm:"many2many:grp2src;"`
 	RulesDst []Rules `gorm:"many2many:grp2dst;"`
 }

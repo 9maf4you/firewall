@@ -38,24 +38,34 @@ func InitApp() *fiber.App {
 	//app.Get("/api/v1/temp/:dst", GetRulesByDest) // it shouldn't be here
 
 	//Tags
+	// TODO ADD requesting by ID
 	app.Post("/api/v1/tags/", CreateTag)
 	app.Delete("/api/v1/tags/:id", DeleteTag)
 	app.Get("/api/v1/tags/", ListTags, GetTagByName)
 
 	//Resources
+	// TODO ADD requesting by ID
 	app.Post("/api/v1/resources/", CreateResource)
 	app.Delete("/api/v1/resources/:id", DeleteResource)
 	app.Get("/api/v1/resources/", ListResources, GetResourceByName)
 
 	//Groups
+	// TODO ADD requesting by ID
 	app.Post("/api/v1/groups/", CreateGroup)
 	app.Delete("/api/v1/groups/:id", DeleteGroup)
 	app.Get("/api/v1/groups/", ListGroups, GetGroupByName)
 
 	//Netresources
+	// TODO ADD requesting by ID
 	app.Post("/api/v1/netresources/", CreateNetResource)
 	app.Delete("/api/v1/netresources/:id", DeleteNetResource)
 	app.Get("/api/v1/netresources/", ListNetResources, GetNetResourceByName)
+
+	//Netgroups
+	// TODO ADD requesting by ID
+	app.Post("/api/v1/netgroups/", CreateNetgroup)
+	app.Delete("/api/v1/netgroups/:id", DeleteNetgroup)
+	app.Get("/api/v1/netgroups/", ListNetgroups, GetNetgroupByName)
 
 	return app
 }
