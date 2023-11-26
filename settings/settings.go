@@ -6,51 +6,79 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-var (
-	DBConf Db
-)
-
-type Config struct {
+type YafConfig struct {
 	YafJwtSecret string
+	YafBindPort  string
 }
 
-type Db struct {
-	YafDbPassword string
-	YafDbUser     string
-	YafDbPort     string
-	YafDbHost     string
-}
-
-func (c *Config) GetJWTSecret() {
+func (c *YafConfig) GetJWTSecret() {
 	c.YafJwtSecret = os.Getenv("YafJwtSecret")
 	if c.YafJwtSecret == "" {
 		logrus.Error("Secret for jwt is not found. Set up YafJwtSecret")
 	}
 }
 
-func (c *Db) getDbPassword() {
-	c.YafDbPassword = os.Getenv("YAF_DB_PASSWORD")
-	if c.YafDbPassword == "" {
+func (c *YafConfig) GetBindPort() {
+	port := os.Getenv("YAF_APP_BIND_PORT")
+	if c.YafBindPort == "" {
+		logrus.Warn("YAF_APP_BIND_PORT is not set")
+		c.YafBindPort = ":8080"
+	} else {
+		c.YafBindPort = ":" + port
+	}
+	logrus.Info("Bind port is ", c.YafBindPort)
+}
+
+// Database config
+type DbConfig struct {
+	Password  string
+	User      string
+	Port      string
+	YafDbHost string
+}
+
+func (c *DbConfig) getDbPassword() {
+	c.Password = os.Getenv("YAF_DB_PASSWORD")
+	if c.Password == "" {
 		logrus.Warn("YAF_DB_PASSWORD is not set")
 		logrus.Warn("Going to default")
-		c.YafDbPassword = "12345"
+		c.Password = "postgres"
 	}
 }
 
-func (c *Db) getDbUser() {
-	c.YafDbUser = os.Getenv("YAF_DB_USER")
-	if c.YafDbUser == "" {
+func (c *DbConfig) getDbUser() {
+	defaultUser := "postgres"
+	c.User = os.Getenv("YAF_DB_USER")
+	if c.User == "" {
 		logrus.Warn("YAF_DB_USER is not set")
-		logrus.Warn("Going to default")
-		c.YafDbUser = "postgres"
+		logrus.Warn("Going to default: %s", defaultUser)
+		c.User = defaultUser
 	}
 }
 
-func init() {
-	c := Config{}
-	c.GetJWTSecret()
-	db := Db{}
-	db.getDbPassword()
-	db.getDbUser()
-	DBConf = db
+func (c *DbConfig) getDbPort() {
+	defaultPort := "7654"
+	c.Port = os.Getenv("YAF_DB_PORT")
+	if c.Port == "" {
+		logrus.Warn("YAF_DB_PORT is not set")
+		logrus.Warn("Going to default: %s", defaultPort)
+		c.Port = defaultPort
+	}
+}
+
+func (c *DbConfig) getDbHost() {
+	defaultHost := "localhost"
+	c.YafDbHost = os.Getenv("YAF_DB_HOST")
+	if c.YafDbHost == "" {
+		logrus.Warn("YAF_DB_HOST is not set")
+		logrus.Warn("Going to default: %s", defaultHost)
+		c.YafDbHost = defaultHost
+	}
+}
+
+func (c *DbConfig) New() {
+	c.getDbHost()
+	c.getDbPassword()
+	c.getDbUser()
+	c.getDbPort()
 }

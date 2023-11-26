@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/9maf4you/firewall/api"
 	ds "github.com/9maf4you/firewall/datasources"
+	"github.com/9maf4you/firewall/settings"
 )
 
 func ListResource(entity ds.YafManager) ([]string, error) {
@@ -10,6 +11,8 @@ func ListResource(entity ds.YafManager) ([]string, error) {
 }
 func main() {
 	app := api.InitApp()
-	app.Listen(":8080")
+	var yafConfig settings.YafConfig
+	yafConfig.GetBindPort()
+	app.Listen(yafConfig.YafBindPort)
 
 }

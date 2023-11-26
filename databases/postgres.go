@@ -14,9 +14,13 @@ var (
 
 // https://github.com/jackc/pgx
 func init() {
-	Dsn := fmt.Sprintf("host=localhost user=%s password=%s port=5432 sslmode=disable",
-		settings.DBConf.YafDbUser,
-		settings.DBConf.YafDbPassword)
+	var dbconfig settings.DbConfig
+	dbconfig.New()
+	Dsn := fmt.Sprintf("host=%s user=%s password=%s port=%s sslmode=disable",
+		dbconfig.YafDbHost,
+		dbconfig.User,
+		dbconfig.Password,
+		dbconfig.Port)
 	logrus.Warn("DNS IS ", Dsn)
 	db, err := gorm.Open(postgres.Open(Dsn), &gorm.Config{})
 	if err != nil {

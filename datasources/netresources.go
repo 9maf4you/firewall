@@ -2,16 +2,17 @@ package datasources
 
 import (
 	"github.com/9maf4you/firewall/databases"
+	"github.com/9maf4you/firewall/firewall"
 	"gorm.io/gorm"
 )
 
 type Netresources struct {
 	gorm.Model
-	Name       string    `gorm:"unique;type:inet;not null" json:"name"`
-	Netgroup   Netgroups `gorm:"foreignkey:NetgroupID"`
-	NetgroupID int       `gorm:"index;default:NULL"`
-	RulesSrc   []Rules   `gorm:"many2many:netres2src;"`
-	RulesDst   []Rules   `gorm:"many2many:netres2dst;"`
+	Name       string           `gorm:"unique;type:inet;not null" json:"name"`
+	Netgroup   Netgroups        `gorm:"foreignkey:NetgroupID"`
+	NetgroupID int              `gorm:"index;default:NULL"`
+	RulesSrc   []firewall.Rules `gorm:"many2many:netres2src;"`
+	RulesDst   []firewall.Rules `gorm:"many2many:netres2dst;"`
 }
 
 func (n *Netresources) Create() (uint, error) {

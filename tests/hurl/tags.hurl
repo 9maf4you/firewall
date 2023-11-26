@@ -1,4 +1,4 @@
-POST http://127.0.0.1:8080/api/v1/f
+POST http://127.0.0.1:8080/api/v1/tags/
 Content-Type: application/json
 {
   "name": "newtag"

@@ -3,15 +3,16 @@ package datasources
 import (
 	"errors"
 	"github.com/9maf4you/firewall/databases"
+	"github.com/9maf4you/firewall/firewall"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
 type Tags struct {
 	gorm.Model
-	Name     string  `gorm:"unique;not null" json:"name"`
-	RulesSrc []Rules `gorm:"many2many:tags2src;"`
-	RulesDst []Rules `gorm:"many2many:tags2dst;"`
+	Name     string           `gorm:"unique;not null" json:"name"`
+	RulesSrc []firewall.Rules `gorm:"many2many:tags2src;"`
+	RulesDst []firewall.Rules `gorm:"many2many:tags2dst;"`
 }
 
 func (t Tags) Create() (uint, error) {
