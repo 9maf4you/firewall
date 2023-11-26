@@ -26,7 +26,7 @@ func (r Resources) Delete() error {
 	return result.Error
 }
 
-func (r *Resources) GetByName() (*Resources, error) {
+func (r *Resources) Read() (*Resources, error) {
 	result := databases.PGDB.Debug().Find(&r, "name = ?", r.Name)
 	if result.RowsAffected == 0 {
 		logrus.Warn("Resources not found")

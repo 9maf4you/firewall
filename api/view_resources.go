@@ -71,7 +71,7 @@ func GetResourceByName(c *fiber.Ctx) error {
 	logrus.Info("name", name)
 	resource := &datasources.Resources{}
 	resource.Name = name
-	resource, err := resource.GetByName()
+	resource, err := resource.Read()
 	if err != nil {
 		logrus.Error(err)
 		return c.SendStatus(fiber.StatusInternalServerError)

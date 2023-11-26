@@ -2,18 +2,11 @@ package api
 
 import (
 	"github.com/9maf4you/firewall/middleware"
-	"github.com/9maf4you/firewall/settings"
-	jwtware "github.com/gofiber/contrib/jwt"
 	"github.com/gofiber/fiber/v2"
 )
 
 func InitApp() *fiber.App {
 	app := fiber.New()
-	//Datasource Managment
-	app.Post("/api/v1/datasource/:id/groups/", NewGroup)
-	app.Post("/api/v1/datasource/:id/resources/", NewResource)
-	app.Patch("/api/v1/datasource/:id/groups/:yaf_grp", AddResource2YafGroup)
-	//app.Get("/api/v1/datasource/:id/")
 
 	//Access managment
 	app.Post("/api/v1/permission/policy/", AddPolicy)
@@ -21,28 +14,48 @@ func InitApp() *fiber.App {
 	app.Post("/api/v1/permission/user2role/", AddUser2Role)
 
 	app.Post("/login", login)
-	app.Use(jwtware.New(jwtware.Config{
-		SigningKey: jwtware.SigningKey{Key: []byte(settings.YafJwtSecret)},
-	}))
+	//app.Use(jwtware.New(jwtware.Config{
+	//	SigningKey: jwtware.SigningKey{Key: []byte(settings.YafJwtSecret)},
+	//}))
 
 	// User's iface //
 
 	app.Use("/api/v1/rule/:id", middleware.AppAuthzByID)
 
-	// Allowed if an user has perm to READ for destintation which has the ID
-	app.Get("/api/v1/rule/:id", GetRuleByID)
+	// Allowed if a user has perm to READ for destintation which has the ID
+	//app.Get("/api/v1/rule/:id", GetRuleByID)
 
-	// Allowed if an user has perm to CREATE for the Destintaion
-	app.Post("/api/v1/rule", AddRule)
+	// Allowed if a user has perm to CREATE for the Destintaion
+	//app.Post("/api/v1/rule", AddRule)
 
-	// Allowed if an user has perm to DELETE for destintation which has the ID
-	app.Delete("/api/v1/rule/:id", DeleteRuleByID)
+	// Allowed if a user has perm to DELETE for destintation which has the ID
+	//app.Delete("/api/v1/rule/:id", DeleteRuleByID)
 
 	//Agent's iface
-	app.Get("/api/v1/table/:addr", GetTheWholeTable)
+	//app.Get("/api/v1/table/:addr", GetTheWholeTable)
 
 	//Temporary
 	//app.Get("/api/v1/temp/:dst", GetRulesByDest) // it shouldn't be here
+
+	//Tags
+	app.Post("/api/v1/tags/", CreateTag)
+	app.Delete("/api/v1/tags/:id", DeleteTag)
+	app.Get("/api/v1/tags/", ListTags, GetTagByName)
+
+	//Resources
+	app.Post("/api/v1/resources/", CreateResource)
+	app.Delete("/api/v1/resources/:id", DeleteResource)
+	app.Get("/api/v1/resources/", ListResources, GetResourceByName)
+
+	//Groups
+	app.Post("/api/v1/groups/", CreateGroup)
+	app.Delete("/api/v1/groups/:id", DeleteGroup)
+	app.Get("/api/v1/groups/", ListGroups, GetGroupByName)
+
+	//Netresources
+	app.Post("/api/v1/netresources/", CreateNetResource)
+	app.Delete("/api/v1/netresources/:id", DeleteNetResource)
+	app.Get("/api/v1/netresources/", ListNetResources, GetNetResourceByName)
 
 	return app
 }

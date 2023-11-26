@@ -25,7 +25,7 @@ func (t Tags) Delete() error {
 	return result.Error
 }
 
-func (t Tags) GetByName() (Tags, error) {
+func (t Tags) Read() (Tags, error) {
 	result := databases.PGDB.Find(&t, "name = ?", t.Name)
 	if result.RowsAffected == 0 {
 		return Tags{}, errors.New("not found")

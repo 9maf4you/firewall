@@ -70,7 +70,7 @@ func GetTagByName(c *fiber.Ctx) error {
 	logrus.Info("GetTagByName")
 	tag := datasources.Tags{}
 	tag.Name = c.Query("name")
-	rtag, err := tag.GetByName()
+	rtag, err := tag.Read()
 	if err != nil {
 		logrus.Error(err)
 		return c.SendStatus(fiber.StatusInternalServerError)
