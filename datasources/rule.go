@@ -1,4 +1,4 @@
-package firewall
+package datasources
 
 import (
 	"github.com/9maf4you/firewall/databases"
@@ -10,7 +10,40 @@ import (
 type Rules struct {
 	gorm.Model
 	Name string `gorm:"unique;not null"`
-	Matcher
+	//firewall.Matcher
+}
+
+func (rule *Rules) Create() {
+
+	databases.PGDB.Transaction(func(tx *gorm.DB) error {
+		tx.Begin()
+
+		rule := Rules{Name: "testCreateRule"}
+		tx.Create(&rule)
+		logrus.Infof("RULE: %s", rule)
+		if tx.Error != nil {
+			tx.Rollback()
+			logrus.Error(tx.Error)
+			return tx.Error
+		}
+
+		res := Resources{Name: "google.com"}
+		_, errRes := res.Read()
+		if errRes != nil {
+			logrus.Error(errRes)
+			return errRes
+		}
+
+		err := tx.Debug().Model(&res).
+			Association("RulesSrc").Append(&rule)
+		if err != nil {
+			logrus.Error(err)
+			return err
+		}
+		logrus.Info(rule)
+		tx.Commit()
+		return nil
+	})
 }
 
 type results struct {
