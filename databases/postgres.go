@@ -12,7 +12,6 @@ var (
 	PGDB *gorm.DB
 )
 
-// https://github.com/jackc/pgx
 func init() {
 	var dbconfig settings.DbConfig
 	dbconfig.New()

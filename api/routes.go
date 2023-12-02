@@ -54,6 +54,7 @@ func InitApp() *fiber.App {
 	app.Post("/api/v1/groups/", CreateGroup)
 	app.Delete("/api/v1/groups/:id", DeleteGroup)
 	app.Get("/api/v1/groups/", ListGroups, GetGroupByName)
+	app.Patch("/api/v1/groups/", AddResources2Group)
 
 	//Netresources
 	// TODO ADD requesting by ID

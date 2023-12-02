@@ -76,3 +76,27 @@ func GetGroupByName(c *fiber.Ctx) error {
 	}
 	return c.JSON(group)
 }
+
+type Res2Group struct {
+	Group     string   `json:"group"`
+	Resources []string `json:"resources"`
+}
+
+func AddResources2Group(c *fiber.Ctx) error {
+	c.Accepts("application/json")
+	var r2g Res2Group
+	err := c.BodyParser(&r2g)
+	if err != nil {
+		logrus.Error(err)
+		return c.SendStatus(fiber.StatusUnprocessableEntity)
+	}
+
+	logrus.Info(r2g)
+	err = datasources.AddResources2Group(r2g.Group, r2g.Resources)
+	if err != nil {
+		logrus.Error(err)
+		return c.SendStatus(fiber.StatusUnprocessableEntity)
+	} else {
+		return c.SendStatus(fiber.StatusOK)
+	}
+}
