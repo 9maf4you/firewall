@@ -10,40 +10,37 @@ import (
 type Rules struct {
 	gorm.Model
 	Name string `gorm:"unique;not null"`
-	//firewall.Matcher
+	RulesSrc []Resources `gorm:"many2many:res2src;"`
+	/*
+	SrcGroup    Groups       `json:"src_groups" gorm:"-:all"`
+	SrcTags     Tags         `json:"src_tags" gorm:"-:all"`
+	SrcNetGroup Netgroups    `json:"src_netgroups" gorm:"-:all"`
+	SrcResource []Resources    `json:"src_resources" gorm:"-:all"`
+	SrcNetRes   Netresources `json:"src_netresources" gorm:"-:all"`
+	DstGroup    Groups       `json:"dst_groups" gorm:"-:all"`
+	DstTags     Tags         `json:"dst_tags" gorm:"-:all"`
+	DstNetGroup Netgroups    `json:"dst_netgroups" gorm:"-:all"`
+	DstResource []Resources    `json:"dst_resources" gorm:"-:all"`
+	DstNetRes   Netresources `json:"dst_netresources" gorm:"-:all"`
+	 */
 }
 
 func (rule *Rules) Create() {
+		rule.Name = "testCreateRule10"
+		logrus.Info("PASSED RULE:", rule.Name, rule.ID)
+		databases.PGDB.Where("name = ?", rule.Name).Find(&rule)
+		logrus.Info("FOUND RULE:", rule.Name, rule.ID)
 
-	databases.PGDB.Transaction(func(tx *gorm.DB) error {
-		tx.Begin()
+		var resources []Resources
+		databases.PGDB.Where("name = ?", "google.com").Find(&resources)
+		logrus.Info("FOUND resources:", resources)
 
-		rule := Rules{Name: "testCreateRule"}
-		tx.Create(&rule)
-		logrus.Infof("RULE: %s", rule)
-		if tx.Error != nil {
-			tx.Rollback()
-			logrus.Error(tx.Error)
-			return tx.Error
-		}
-
-		res := Resources{Name: "google.com"}
-		_, errRes := res.Read()
-		if errRes != nil {
-			logrus.Error(errRes)
-			return errRes
-		}
-
-		err := tx.Debug().Model(&res).
-			Association("RulesSrc").Append(&rule)
+		err := databases.PGDB.Model(&rule).Association("RulesSrc").Append(&resources)
 		if err != nil {
-			logrus.Error(err)
-			return err
+			logrus.Error("Method Add for Resources error: ", err.Error)
+		} else {
+			logrus.Info("PASSED")
 		}
-		logrus.Info(rule)
-		tx.Commit()
-		return nil
-	})
 }
 
 type results struct {
