@@ -10,37 +10,59 @@ import (
 type Rules struct {
 	gorm.Model
 	Name string `gorm:"unique;not null"`
-	RulesSrc []Resources `gorm:"many2many:res2src;"`
+	Res2src []Resources `gorm:"many2many:res2src;"`
+	Res2dst []Resources `gorm:"many2many:res2dst;"`
+	NetGrp2src []Netgroups `gorm:"many2many:netgrp2src;"`
+	NetGrp2dst []Netgroups `gorm:"many2many:netgrp2dst;"`
+	Tags2src []Tags `gorm:"many2many:tags2src;"`
+	Tags2dst []Tags `gorm:"many2many:tags2dst;"`
+
+
 	/*
-	SrcGroup    Groups       `json:"src_groups" gorm:"-:all"`
-	SrcTags     Tags         `json:"src_tags" gorm:"-:all"`
-	SrcNetGroup Netgroups    `json:"src_netgroups" gorm:"-:all"`
+	SrcGroup    []Groups       `json:"src_groups" gorm:"-:all"`
+	SrcTags     []Tags         `json:"src_tags" gorm:"-:all"`
+	SrcNetGroup []Netgroups    `json:"src_netgroups" gorm:"-:all"`
 	SrcResource []Resources    `json:"src_resources" gorm:"-:all"`
-	SrcNetRes   Netresources `json:"src_netresources" gorm:"-:all"`
-	DstGroup    Groups       `json:"dst_groups" gorm:"-:all"`
-	DstTags     Tags         `json:"dst_tags" gorm:"-:all"`
-	DstNetGroup Netgroups    `json:"dst_netgroups" gorm:"-:all"`
+	SrcNetRes   []Netresources `json:"src_netresources" gorm:"-:all"`
+	DstGroup    []Groups       `json:"dst_groups" gorm:"-:all"`
+	DstTags     []Tags         `json:"dst_tags" gorm:"-:all"`
+	DstNetGroup []Netgroups    `json:"dst_netgroups" gorm:"-:all"`
 	DstResource []Resources    `json:"dst_resources" gorm:"-:all"`
-	DstNetRes   Netresources `json:"dst_netresources" gorm:"-:all"`
+	DstNetRes   []Netresources `json:"dst_netresources" gorm:"-:all"`
 	 */
 }
 
+
 func (rule *Rules) Create() {
-		rule.Name = "testCreateRule10"
-		logrus.Info("PASSED RULE:", rule.Name, rule.ID)
+		rule.Name = "testCreateRule9"
 		databases.PGDB.Where("name = ?", rule.Name).Find(&rule)
-		logrus.Info("FOUND RULE:", rule.Name, rule.ID)
 
 		var resources []Resources
-		databases.PGDB.Where("name = ?", "google.com").Find(&resources)
-		logrus.Info("FOUND resources:", resources)
+		databases.PGDB.Where("name in ?", []string{"google.com", "github.com"}).Find(&resources)
 
-		err := databases.PGDB.Model(&rule).Association("RulesSrc").Append(&resources)
+
+		var tags []Tags
+		databases.PGDB.Where("name in ?", []string{"runet", "usa"}).Find(&tags)
+
+
+
+		//SOURCE Makes association between rule and resources
+		err := databases.PGDB.Model(&rule).Association("Res2src").Append(&resources)
 		if err != nil {
-			logrus.Error("Method Add for Resources error: ", err.Error)
+			logrus.Error("Res2src Method Add for Resources error: ", err.Error)
 		} else {
 			logrus.Info("PASSED")
 		}
+
+		//SOURCE Makes association between rule and tags
+		err = databases.PGDB.Model(&rule).Association("Tags2src").Append(&tags)
+		if err != nil {
+			logrus.Error("Tags2src Method Add for Resources error: ", err.Error)
+		} else {
+			logrus.Info("PASSED")
+		}
+
+
 }
 
 type results struct {

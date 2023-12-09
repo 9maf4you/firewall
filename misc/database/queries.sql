@@ -28,10 +28,10 @@ CREATE TABLE tags2src (
 
 
 CREATE TABLE tags2dst (
-    tag_id INT,
+    tags_id INT,
     rules_id INT,
     CONSTRAINT rules_fk FOREIGN KEY (rules_id) REFERENCES rules(id),
-    CONSTRAINT tags_fk FOREIGN KEY (tag_id) REFERENCES tags(id)
+    CONSTRAINT tags_fk FOREIGN KEY (tags_id) REFERENCES tags(id)
 );
 
 CREATE TABLE groups (
@@ -207,7 +207,7 @@ INSERT INTO netgrp2src values (1,1);
 INSERT INTO netres2src values (1,1);
 
 INSERT INTO grp2dst values (3,1);
-INSERT INTO tags2dst (tag_id, rules_id) values (2,1);
+INSERT INTO tags2dst (tags_id, rules_id) values (2,1);
 
 INSERT INTO tags2src values (1,1);
 
@@ -496,11 +496,11 @@ LEFT JOIN res2dst on rules.id = res2dst.rules_id
 LEFT JOIN resources as dst_res on res2dst.resources_id = dst_res.id
 
 LEFT JOIN tags2dst on rules.id = tags2dst.rules_id
-LEFT JOIN tags as dst_tags on tags2dst.tag_id = dst_tags.id
+LEFT JOIN tags as dst_tags on tags2dst.tags_id = dst_tags.id
 
 LEFT JOIN netgrp2dst on rules.id = netgrp2dst.rules_id
 LEFT JOIN netgroups as dst_netgrp on netgrp2dst.netgroups_id = dst_netgrp.id
 
 LEFT JOIN netres2dst on rules.id = netres2dst.rules_id
 LEFT JOIN netresources as dst_netres on netres2dst.netresources_id = dst_netres.id
-where rules.id in (1, 2);
+where rules.id in (26);

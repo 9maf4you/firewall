@@ -67,17 +67,17 @@ SET row_security = off;
 -- Data for Name: groups; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.groups VALUES (1, 'search-engines');
-INSERT INTO public.groups VALUES (2, 'vsc');
-INSERT INTO public.groups VALUES (3, 'fronetnd');
+INSERT INTO public.groups (name) VALUES ('search-engines');
+INSERT INTO public.groups (name) VALUES ('vsc');
+INSERT INTO public.groups (name) VALUES ('fronetnd');
 
 
 --
 -- Data for Name: rules; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.rules VALUES (1, 'rule1');
-INSERT INTO public.rules VALUES (2, 'rule2');
+INSERT INTO public.rules (name) VALUES ('rule1');
+INSERT INTO public.rules (name) VALUES ('rule2');
 
 
 --
@@ -93,8 +93,6 @@ INSERT INTO public.grp2dst VALUES (2, 2);
 --
 
 INSERT INTO public.grp2src VALUES (2, 1);
-INSERT INTO public.grp2src VALUES (2, 1);
-INSERT INTO public.grp2src VALUES (2, 1);
 INSERT INTO public.grp2src VALUES (1, 2);
 INSERT INTO public.grp2src VALUES (2, 2);
 
@@ -109,8 +107,8 @@ INSERT INTO public.grp2src VALUES (2, 2);
 -- Data for Name: netgroups; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.netgroups VALUES (1, 'internal-networks');
-INSERT INTO public.netgroups VALUES (2, 'cvs-networks');
+INSERT INTO public.netgroups (name) VALUES ('internal-networks');
+INSERT INTO public.netgroups (name) VALUES ('cvs-networks');
 
 
 --
@@ -131,11 +129,11 @@ INSERT INTO public.netgrp2src VALUES (1, 1);
 -- Data for Name: netresources; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.netresources VALUES (1, '10.10.10.10/24', NULL);
-INSERT INTO public.netresources VALUES (2, '10.10.0.0/8', NULL);
-INSERT INTO public.netresources VALUES (3, '10.10.10.10', 1);
-INSERT INTO public.netresources VALUES (4, '140.82.121.4', 1);
-INSERT INTO public.netresources VALUES (5, '140.82.0.0/8', 1);
+INSERT INTO public.netresources (name, netgroup_id) VALUES ('10.10.10.10/24', NULL);
+INSERT INTO public.netresources (name, netgroup_id) VALUES ('10.10.0.0/8', NULL);
+INSERT INTO public.netresources (name, netgroup_id) VALUES ('10.10.10.10', 1);
+INSERT INTO public.netresources (name, netgroup_id) VALUES ('140.82.121.4', 1);
+INSERT INTO public.netresources (name, netgroup_id) VALUES ('140.82.0.0/8', 1);
 
 
 --
@@ -157,20 +155,20 @@ INSERT INTO public.netres2src VALUES (1, 1);
 -- Data for Name: tags; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.tags VALUES (1, 'runet');
-INSERT INTO public.tags VALUES (2, 'usa');
+INSERT INTO public.tags (name) VALUES ('runet');
+INSERT INTO public.tags (name) VALUES ('usa');
 
 
 --
 -- Data for Name: resources; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.resources VALUES (1, 'google.com', NULL, NULL);
-INSERT INTO public.resources VALUES (2, 'yandex.ru', NULL, NULL);
-INSERT INTO public.resources VALUES (3, 'bing.com', NULL, NULL);
-INSERT INTO public.resources VALUES (4, 'cloudflare.com', NULL, 1);
-INSERT INTO public.resources VALUES (5, 'github.com', 2, 2);
-INSERT INTO public.resources VALUES (6, 'gitlab.com', 2, 2);
+INSERT INTO public.resources (name, group_id) VALUES ('google.com', NULL);
+INSERT INTO public.resources (name, group_id) VALUES ('yandex.ru', NULL);
+INSERT INTO public.resources (name, group_id) VALUES ('bing.com', NULL);
+INSERT INTO public.resources (name, group_id) VALUES ('cloudflare.com', NULL);
+INSERT INTO public.resources (name, group_id) VALUES ('github.com', 2);
+INSERT INTO public.resources (name, group_id) VALUES ('gitlab.com', 2);
 
 
 --

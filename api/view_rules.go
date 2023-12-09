@@ -5,7 +5,7 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type Rules struct {
+type JsonRules struct {
 	SrcGroup    []datasources.Groups       `json:"src_groups"`
 	SrcTags     []datasources.Tags         `json:"src_tags"`
 	SrcNetGroup []datasources.Netgroups    `json:"src_netgroups"`
@@ -19,7 +19,7 @@ type Rules struct {
 	DstNetRes   []datasources.Netresources `json:"dst_netresources"`
 }
 
-func (r *Rules) GetGroupsID() ([]uint, error) {
+func (r *JsonRules) GetGroupsID() ([]uint, error) {
 	var ids []uint
 	var err error
 	for _, grp := range r.SrcGroup {

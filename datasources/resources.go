@@ -2,19 +2,16 @@ package datasources
 
 import (
 	"github.com/9maf4you/firewall/databases"
-	"github.com/9maf4you/firewall/firewall"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
 type Resources struct {
 	gorm.Model
-	Name     string           `gorm:"unique"`
-	Group    Groups           `gorm:"foreignkey:GroupID"`
-	GroupID  int              `gorm:"index; default:NULL"`
-	Tags     []Tags           `gorm:"many2many:res2tags;"`
-	RulesSrc []firewall.Rules `gorm:"many2many:res2src;"`
-	RulesDst []firewall.Rules `gorm:"many2many:res2dst;"`
+	Name     string  `gorm:"unique"`
+	Group    Groups  `gorm:"foreignkey:GroupID"`
+	GroupID  int     `gorm:"index; default:NULL"`
+	Tags     []Tags  `gorm:"many2many:res2tags;"`
 }
 
 func (r Resources) Create() (uint, error) {

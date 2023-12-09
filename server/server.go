@@ -1,12 +1,11 @@
 package server
 
 import (
+	"errors"
 	"net"
 
-	"github.com/9maf4you/firewall/databases"
 	ds "github.com/9maf4you/firewall/datasources"
 	fw "github.com/9maf4you/firewall/firewall"
-	"github.com/sirupsen/logrus"
 )
 
 func AddrToFqdn(addr string) ([]string, error) {
@@ -42,16 +41,7 @@ func Serve(addr string) (fw.Table, error) {
 	//do something ... such as resolving ip to fqdn
 	//ask datasource where fqdn is contained...
 	// and so on.
-	rules, err := databases.GetRulesByDest(addr)
-	logrus.Error(rules)
-	if err == nil {
-		for _, rule := range rules {
-			logrus.Error(rule)
-			t.Chains[0].AddRule(rule)
-		}
-	} else {
-		logrus.Error("Package Server; func Serve()")
-		return t, err
-	}
-	return t, err
+	//rules, err := databases.GetRulesByDest(addr)
+
+	return t, errors.New("error")
 }

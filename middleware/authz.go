@@ -2,7 +2,6 @@ package middleware
 
 import (
 	permission "github.com/9maf4you/firewall/access"
-	"github.com/9maf4you/firewall/databases"
 	fw "github.com/9maf4you/firewall/firewall"
 	"github.com/gofiber/fiber/v2"
 	"github.com/golang-jwt/jwt/v5"
@@ -25,17 +24,17 @@ func AppAuthzByID(c *fiber.Ctx) error {
 		return c.SendStatus(fiber.StatusMethodNotAllowed)
 	}
 
-	id, err := c.ParamsInt("id")
+	_, err := c.ParamsInt("id")
 	if err != nil {
 		return c.SendStatus(fiber.StatusBadRequest)
 	}
 
-	dst, err := databases.GetDestByID(uint(id))
+	//dst, err := databases.GetDestByID(uint(id))
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
 
-	if permission.ReadPolicy(getUser(c), dst, action) {
+	if permission.ReadPolicy(getUser(c), "dst", action) {
 		return c.Next()
 	} else {
 		return c.SendStatus(fiber.StatusForbidden)
