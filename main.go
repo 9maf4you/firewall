@@ -29,7 +29,7 @@ func main() {
 	*/
 
 	rule := datasources.Rules{
-		Name:        "testCreateRule6",
+		Name:        "testCreateRule9",
 		/*
 		SrcGroup:    grps,
 		SrcTags:     tgs,
@@ -43,5 +43,7 @@ func main() {
 		DstNetRes:   nrs,*/
 	}
 	rule.Create()
+
+
 
 }
