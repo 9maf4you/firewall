@@ -4,6 +4,7 @@ import (
 	"github.com/9maf4you/firewall/databases"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type Rules struct {
@@ -122,11 +123,8 @@ func (rule *Rules) Create() {
 func FindRules() {
 	res := Rules{}
 	result := databases.PGDB.Table("rules").
-		Preload("NetGrp2src").Preload("NetGrp2dst").
-		Preload("Res2src").Preload("Res2dst").
-		Preload("Tags2src").Preload("Tags2dst").
-		Preload("NetRes2src").Preload("NetRes2dst").
-		Where("name = ?", "testCreateRule9").First(&res)
+		Preload(clause.Associations).
+		Where("id IN ?", []int{1}).Find(&res)
 	if result.Error != nil {
 		logrus.Error(result.Error)
 	} else {
