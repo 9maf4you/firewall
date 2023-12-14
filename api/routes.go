@@ -68,5 +68,8 @@ func InitApp() *fiber.App {
 	app.Delete("/api/v1/netgroups/:id", DeleteNetgroup)
 	app.Get("/api/v1/netgroups/", ListNetgroups, GetNetgroupByName)
 
+	//Rules
+	app.Get("/api/v1/rules/:id", GetRuleByID)
+
 	return app
 }

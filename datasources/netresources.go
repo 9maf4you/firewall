@@ -6,12 +6,12 @@ import (
 )
 
 type Netresources struct {
-	gorm.Model
+	gorm.Model `json:"-"`
 	Name       string    `gorm:"unique;type:inet;not null" json:"name"`
-	Netgroup   Netgroups `gorm:"foreignkey:NetgroupID"`
-	NetgroupID int       `gorm:"index;default:NULL"`
-	RulesSrc   []Rules   `gorm:"many2many:netres2src;"`
-	RulesDst   []Rules   `gorm:"many2many:netres2dst;"`
+	Netgroup   Netgroups `gorm:"foreignkey:NetgroupID" json:"-"`
+	NetgroupID int       `gorm:"index;default:NULL" json:"-"`
+	RulesSrc   []Rules   `gorm:"many2many:netres2src;" json:"-"`
+	RulesDst   []Rules   `gorm:"many2many:netres2dst;" json:"-"`
 }
 
 func (n *Netresources) Create() (uint, error) {

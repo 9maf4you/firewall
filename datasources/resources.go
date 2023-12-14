@@ -7,11 +7,11 @@ import (
 )
 
 type Resources struct {
-	gorm.Model
+	gorm.Model `json:"-"`
 	Name     string  `gorm:"unique"`
-	Group    Groups  `gorm:"foreignkey:GroupID"`
-	GroupID  int     `gorm:"index; default:NULL"`
-	Tags     []Tags  `gorm:"many2many:res2tags;"`
+	Group    Groups  `gorm:"foreignkey:GroupID" json:"-"`
+	GroupID  int     `gorm:"index; default:NULL" json:"-"`
+	Tags     []Tags  `gorm:"many2many:res2tags;" json:"-"`
 }
 
 func (r Resources) Create() (uint, error) {

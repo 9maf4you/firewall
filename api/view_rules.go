@@ -2,36 +2,30 @@ package api
 
 import (
 	"github.com/9maf4you/firewall/datasources"
+	"github.com/gofiber/fiber/v2"
 	"github.com/sirupsen/logrus"
 )
 
-type JsonRules struct {
-	SrcGroup    []datasources.Groups       `json:"src_groups"`
-	SrcTags     []datasources.Tags         `json:"src_tags"`
-	SrcNetGroup []datasources.Netgroups    `json:"src_netgroups"`
-	SrcResource []datasources.Resources    `json:"src_resources"`
-	SrcNetRes   []datasources.Netresources `json:"src_netresources"`
-	Name        string                     `json:"name"`
-	DstGroup    []datasources.Groups       `json:"dst_groups"`
-	DstTags     []datasources.Tags         `json:"dst_tags"`
-	DstNetGroup []datasources.Netgroups    `json:"dst_netgroups"`
-	DstResource []datasources.Resources    `json:"dst_resources"`
-	DstNetRes   []datasources.Netresources `json:"dst_netresources"`
-}
+func GetRuleByID(c *fiber.Ctx) error {
+	logrus.Info("GetRuleByID")
+	c.Accepts("application/json")
 
-func (r *JsonRules) GetGroupsID() ([]uint, error) {
-	var ids []uint
-	var err error
-	for _, grp := range r.SrcGroup {
-		grpid, err := grp.GetByName()
-		if err != nil {
-			logrus.Error(err)
-			return ids, err
-		} else {
-			ids = append(ids, grpid.ID)
-		}
+	rid, err := c.ParamsInt("id")
 
+	if err != nil {
+		logrus.Error(err)
+		c.JSON(fiber.Map{"error": "this is not an ID"})
+		return c.SendStatus(fiber.StatusUnprocessableEntity)
 	}
-	logrus.Info("IDS: ", ids)
-	return ids, err
+
+	rule := datasources.Rules{}
+	rule.ID = uint(rid)
+	result, err := rule.FindRules()
+	if err != nil {
+		logrus.Error(err)
+		c.JSON(fiber.Map{"error": "Rule not found"})
+		return c.SendStatus(fiber.StatusNotFound)
+	} else {
+		return c.JSON(result)
+	}
 }

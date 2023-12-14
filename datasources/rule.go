@@ -9,17 +9,23 @@ import (
 
 type Rules struct {
 	gorm.Model
-	Name string `gorm:"unique;not null"`
+	Name string `gorm:"unique;not null" json:"name"`
 
-	NetGrp2src 	[]Netgroups `gorm:"many2many:netgrp2src;"`
-	NetRes2src 	[]Netresources `gorm:"many2many:netres2src;"`
-	Res2src 	[]Resources `gorm:"many2many:res2src;"`
-	Tags2src 	[]Tags `gorm:"many2many:tags2src;"`
+	NetGrp2src 	[]Netgroups `gorm:"many2many:netgrp2src;" json:"src_netgroups"`
+	NetRes2src 	[]Netresources `gorm:"many2many:netres2src;" json:"src_netresources"`
+	Res2src 	[]Resources `gorm:"many2many:res2src;" json:"src_resources"`
+	Tags2src 	[]Tags `gorm:"many2many:tags2src;" json:"src_tags"`
 
-	NetRes2dst 	[]Netresources `gorm:"many2many:netres2dst;"`
-	NetGrp2dst 	[]Netgroups `gorm:"many2many:netgrp2dst;"`
-	Res2dst 	[]Resources `gorm:"many2many:res2dst;"`
-	Tags2dst 	[]Tags `gorm:"many2many:tags2dst;"`
+	Prot string `json:"prot"`
+	Opt string `json:"opt"`
+
+
+	NetRes2dst 	[]Netresources `gorm:"many2many:netres2dst;" json:"dst_netresources"`
+	NetGrp2dst 	[]Netgroups `gorm:"many2many:netgrp2dst;" json:"dst_netgroups"`
+	Res2dst 	[]Resources `gorm:"many2many:res2dst;" json:"dst_resources"`
+	Tags2dst 	[]Tags `gorm:"many2many:tags2dst;" json:"dst_tags"`
+	Comment string `json:"comment"`
+
 }
 
 
@@ -120,16 +126,23 @@ func (rule *Rules) Create() {
 }
 
 
-func FindRules() {
-	res := Rules{}
+func (rule *Rules) FindRules() (*Rules, error) {
 	result := databases.PGDB.Table("rules").
 		Preload(clause.Associations).
-		Where("id IN ?", []int{1}).Find(&res)
+		Omit("Group").Omit("Groups").
+		Where("id = ?", rule.ID).First(&rule)
+
+	if result.RowsAffected == 0 {
+		logrus.Error("No rule with id: ", rule.ID)
+		return rule, result.Error
+	}
+
 	if result.Error != nil {
 		logrus.Error(result.Error)
 	} else {
-		logrus.Info(res)
+		logrus.Info("findRules PASSED")
 	}
+	return rule, nil
 }
 
 func init() {
