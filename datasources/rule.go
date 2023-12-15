@@ -9,28 +9,28 @@ import (
 
 type Rules struct {
 	gorm.Model
-	Name string `gorm:"unique;not null" json:"name"`
+	Target string `json:"target"`
 
-	NetGrp2src 	[]Netgroups `gorm:"many2many:netgrp2src;" json:"src_netgroups"`
-	NetRes2src 	[]Netresources `gorm:"many2many:netres2src;" json:"src_netresources"`
-	Res2src 	[]Resources `gorm:"many2many:res2src;" json:"src_resources"`
-	Tags2src 	[]Tags `gorm:"many2many:tags2src;" json:"src_tags"`
+	Grp2src    []Groups       `gorm:"many2many:grp2src;"`
+	NetGrp2src []Netgroups    `gorm:"many2many:netgrp2src;" json:"src_netgroups"`
+	NetRes2src []Netresources `gorm:"many2many:netres2src;" json:"src_netresources"`
+	Res2src    []Resources    `gorm:"many2many:res2src;" json:"src_resources"`
+	Tags2src   []Tags         `gorm:"many2many:tags2src;" json:"src_tags"`
 
-	Prot string `json:"prot"`
-	Opt string `json:"opt"`
+	Grp2dst    []Groups       `gorm:"many2many:grp2dst;"`
+	NetRes2dst []Netresources `gorm:"many2many:netres2dst;" json:"dst_netresources"`
+	NetGrp2dst []Netgroups    `gorm:"many2many:netgrp2dst;" json:"dst_netgroups"`
+	Res2dst    []Resources    `gorm:"many2many:res2dst;" json:"dst_resources"`
+	Tags2dst   []Tags         `gorm:"many2many:tags2dst;" json:"dst_tags"`
 
+	Prot string  `json:"prot"`
+	Opt  string  `json:"opt"`
+	Port []int16 `gorm:"type:smallint[]" json:"port"`
+	//Matchers string `json:"matchers"`// json with name key value
 
-	NetRes2dst 	[]Netresources `gorm:"many2many:netres2dst;" json:"dst_netresources"`
-	NetGrp2dst 	[]Netgroups `gorm:"many2many:netgrp2dst;" json:"dst_netgroups"`
-	Res2dst 	[]Resources `gorm:"many2many:res2dst;" json:"dst_resources"`
-	Tags2dst 	[]Tags `gorm:"many2many:tags2dst;" json:"dst_tags"`
+	Name    string `gorm:"unique;not null" json:"name"`
 	Comment string `json:"comment"`
-
 }
-
-
-
-
 
 func (rule *Rules) Create() {
 	rule.Name = "testCreateRule9"
@@ -38,7 +38,6 @@ func (rule *Rules) Create() {
 
 	var resources []Resources
 	databases.PGDB.Where("name in ?", []string{"google.com", "github.com"}).Find(&resources)
-
 
 	var tags []Tags
 	databases.PGDB.Where("name in ?", []string{"runet", "usa"}).Find(&tags)
@@ -71,7 +70,6 @@ func (rule *Rules) Create() {
 		logrus.Info("PASSED")
 	}
 
-
 	//Destination Makes association between rule and resources
 	var dstResources []Resources
 	databases.PGDB.Where("name in ?", []string{"google.com", "github.com"}).Find(&dstResources)
@@ -95,7 +93,6 @@ func (rule *Rules) Create() {
 	} else {
 		logrus.Info("tags2dst PASSED")
 	}
-
 
 	//Destination Makes association between rule and netresources
 	var dstNetresources []Netresources
@@ -125,11 +122,9 @@ func (rule *Rules) Create() {
 
 }
 
-
 func (rule *Rules) FindRules() (*Rules, error) {
 	result := databases.PGDB.Table("rules").
 		Preload(clause.Associations).
-		Omit("Group").Omit("Groups").
 		Where("id = ?", rule.ID).First(&rule)
 
 	if result.RowsAffected == 0 {
@@ -146,6 +141,8 @@ func (rule *Rules) FindRules() (*Rules, error) {
 }
 
 func init() {
-	databases.PGDB.AutoMigrate(&Rules{})
-
+	err := databases.PGDB.AutoMigrate(&Rules{})
+	if err != nil {
+		logrus.Fatal("AutoMigrate error for Rules", err)
+	}
 }
