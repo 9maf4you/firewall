@@ -184,20 +184,44 @@ SET default_table_access_method = heap;
 --
 
 CREATE TABLE public.groups (
-    id integer NOT NULL,
-    name text
+    id bigint NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone,
+    name text NOT NULL
 );
 
 
 ALTER TABLE public.groups OWNER TO postgres;
 
 --
+-- Name: groups_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.groups_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.groups_id_seq OWNER TO postgres;
+
+--
+-- Name: groups_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.groups_id_seq OWNED BY public.groups.id;
+
+
+--
 -- Name: grp2dst; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.grp2dst (
-    grp_id integer,
-    dst_id integer
+    groups_id bigint NOT NULL,
+    rules_id bigint NOT NULL
 );
 
 
@@ -208,30 +232,33 @@ ALTER TABLE public.grp2dst OWNER TO postgres;
 --
 
 CREATE TABLE public.grp2src (
-    grp_id integer,
-    src_id integer
+    groups_id bigint NOT NULL,
+    rules_id bigint NOT NULL
 );
 
 
 ALTER TABLE public.grp2src OWNER TO postgres;
 
 --
--- Name: grp2src_backup; Type: TABLE; Schema: public; Owner: postgres
+-- Name: netgroups; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public.grp2src_backup (
-    grp_id integer NOT NULL,
-    src_id integer NOT NULL
+CREATE TABLE public.netgroups (
+    id bigint NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone,
+    name text NOT NULL
 );
 
 
-ALTER TABLE public.grp2src_backup OWNER TO postgres;
+ALTER TABLE public.netgroups OWNER TO postgres;
 
 --
--- Name: id_resources_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: netgroups_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public.id_resources_seq
+CREATE SEQUENCE public.netgroups_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -239,27 +266,22 @@ CREATE SEQUENCE public.id_resources_seq
     CACHE 1;
 
 
-ALTER TABLE public.id_resources_seq OWNER TO postgres;
+ALTER TABLE public.netgroups_id_seq OWNER TO postgres;
 
 --
--- Name: netgroups; Type: TABLE; Schema: public; Owner: postgres
+-- Name: netgroups_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public.netgroups (
-    id integer NOT NULL,
-    name text
-);
+ALTER SEQUENCE public.netgroups_id_seq OWNED BY public.netgroups.id;
 
-
-ALTER TABLE public.netgroups OWNER TO postgres;
 
 --
 -- Name: netgrp2dst; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.netgrp2dst (
-    netgrp_id integer,
-    dst_id integer
+    netgroups_id bigint NOT NULL,
+    rules_id bigint NOT NULL
 );
 
 
@@ -270,8 +292,8 @@ ALTER TABLE public.netgrp2dst OWNER TO postgres;
 --
 
 CREATE TABLE public.netgrp2src (
-    netgrp_id integer,
-    src_id integer
+    netgroups_id bigint NOT NULL,
+    rules_id bigint NOT NULL
 );
 
 
@@ -282,8 +304,8 @@ ALTER TABLE public.netgrp2src OWNER TO postgres;
 --
 
 CREATE TABLE public.netres2dst (
-    netres_id integer,
-    dst_id integer
+    netresources_id bigint NOT NULL,
+    rules_id bigint NOT NULL
 );
 
 
@@ -294,8 +316,8 @@ ALTER TABLE public.netres2dst OWNER TO postgres;
 --
 
 CREATE TABLE public.netres2src (
-    netres_id integer,
-    src_id integer
+    netresources_id bigint NOT NULL,
+    rules_id bigint NOT NULL
 );
 
 
@@ -306,21 +328,45 @@ ALTER TABLE public.netres2src OWNER TO postgres;
 --
 
 CREATE TABLE public.netresources (
-    id integer NOT NULL,
-    name inet,
-    netgroup_id integer
+    id bigint NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone,
+    name inet NOT NULL,
+    netgroup_id bigint
 );
 
 
 ALTER TABLE public.netresources OWNER TO postgres;
 
 --
+-- Name: netresources_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.netresources_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.netresources_id_seq OWNER TO postgres;
+
+--
+-- Name: netresources_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.netresources_id_seq OWNED BY public.netresources.id;
+
+
+--
 -- Name: res2dst; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.res2dst (
-    res_id integer,
-    dst_id integer
+    resources_id bigint NOT NULL,
+    rules_id bigint NOT NULL
 );
 
 
@@ -331,46 +377,111 @@ ALTER TABLE public.res2dst OWNER TO postgres;
 --
 
 CREATE TABLE public.res2src (
-    res_id integer,
-    src_id integer
+    rules_id bigint NOT NULL,
+    resources_id bigint NOT NULL
 );
 
 
 ALTER TABLE public.res2src OWNER TO postgres;
 
 --
+-- Name: res2tags; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.res2tags (
+    resources_id bigint NOT NULL,
+    tags_id bigint NOT NULL
+);
+
+
+ALTER TABLE public.res2tags OWNER TO postgres;
+
+--
 -- Name: resources; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.resources (
-    id integer NOT NULL,
+    id bigint NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone,
     name text,
-    group_id integer,
-    tags_id integer
+    group_id bigint
 );
 
 
 ALTER TABLE public.resources OWNER TO postgres;
 
 --
+-- Name: resources_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.resources_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.resources_id_seq OWNER TO postgres;
+
+--
+-- Name: resources_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.resources_id_seq OWNED BY public.resources.id;
+
+
+--
 -- Name: rules; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.rules (
-    id integer NOT NULL,
-    name text
+    id bigint NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone,
+    name text NOT NULL,
+    prot text,
+    opt text,
+    comment text
 );
 
 
 ALTER TABLE public.rules OWNER TO postgres;
 
 --
+-- Name: rules_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.rules_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.rules_id_seq OWNER TO postgres;
+
+--
+-- Name: rules_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.rules_id_seq OWNED BY public.rules.id;
+
+
+--
 -- Name: tags; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.tags (
-    id integer NOT NULL,
-    name text
+    id bigint NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone,
+    name text NOT NULL
 );
 
 
@@ -381,8 +492,8 @@ ALTER TABLE public.tags OWNER TO postgres;
 --
 
 CREATE TABLE public.tags2dst (
-    tag_id integer,
-    dst_id integer
+    tags_id bigint NOT NULL,
+    rules_id bigint NOT NULL
 );
 
 
@@ -393,20 +504,127 @@ ALTER TABLE public.tags2dst OWNER TO postgres;
 --
 
 CREATE TABLE public.tags2src (
-    tag_id integer,
-    src_id integer
+    rules_id bigint NOT NULL,
+    tags_id bigint NOT NULL
 );
 
 
 ALTER TABLE public.tags2src OWNER TO postgres;
 
 --
+-- Name: tags_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.tags_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.tags_id_seq OWNER TO postgres;
+
+--
+-- Name: tags_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.tags_id_seq OWNED BY public.tags.id;
+
+
+--
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.users (
+    id bigint NOT NULL,
+    created_at timestamp with time zone,
+    updated_at timestamp with time zone,
+    deleted_at timestamp with time zone,
+    name text,
+    password bytea
+);
+
+
+ALTER TABLE public.users OWNER TO postgres;
+
+--
+-- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.users_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.users_id_seq OWNER TO postgres;
+
+--
+-- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id;
+
+
+--
+-- Name: groups id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.groups ALTER COLUMN id SET DEFAULT nextval('public.groups_id_seq'::regclass);
+
+
+--
+-- Name: netgroups id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netgroups ALTER COLUMN id SET DEFAULT nextval('public.netgroups_id_seq'::regclass);
+
+
+--
+-- Name: netresources id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netresources ALTER COLUMN id SET DEFAULT nextval('public.netresources_id_seq'::regclass);
+
+
+--
+-- Name: resources id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.resources ALTER COLUMN id SET DEFAULT nextval('public.resources_id_seq'::regclass);
+
+
+--
+-- Name: rules id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.rules ALTER COLUMN id SET DEFAULT nextval('public.rules_id_seq'::regclass);
+
+
+--
+-- Name: tags id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tags ALTER COLUMN id SET DEFAULT nextval('public.tags_id_seq'::regclass);
+
+
+--
+-- Name: users id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_id_seq'::regclass);
+
+
+--
 -- Data for Name: groups; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.groups VALUES (1, 'search-engines');
-INSERT INTO public.groups VALUES (2, 'vsc');
-INSERT INTO public.groups VALUES (3, 'fronetnd');
+INSERT INTO public.groups VALUES (1, NULL, NULL, NULL, 'search-engines');
+INSERT INTO public.groups VALUES (2, NULL, NULL, NULL, 'vsc');
+INSERT INTO public.groups VALUES (3, NULL, NULL, NULL, 'fronetnd');
 
 
 --
@@ -422,24 +640,16 @@ INSERT INTO public.grp2dst VALUES (2, 2);
 --
 
 INSERT INTO public.grp2src VALUES (2, 1);
-INSERT INTO public.grp2src VALUES (2, 1);
-INSERT INTO public.grp2src VALUES (2, 1);
 INSERT INTO public.grp2src VALUES (1, 2);
 INSERT INTO public.grp2src VALUES (2, 2);
-
-
---
--- Data for Name: grp2src_backup; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
 
 
 --
 -- Data for Name: netgroups; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.netgroups VALUES (1, 'internal-networks');
-INSERT INTO public.netgroups VALUES (2, 'cvs-networks');
+INSERT INTO public.netgroups VALUES (1, NULL, NULL, NULL, 'internal-networks');
+INSERT INTO public.netgroups VALUES (2, NULL, NULL, NULL, 'cvs-networks');
 
 
 --
@@ -454,6 +664,7 @@ INSERT INTO public.netgrp2dst VALUES (1, 2);
 --
 
 INSERT INTO public.netgrp2src VALUES (1, 1);
+INSERT INTO public.netgrp2src VALUES (2, 26);
 
 
 --
@@ -462,6 +673,7 @@ INSERT INTO public.netgrp2src VALUES (1, 1);
 
 INSERT INTO public.netres2dst VALUES (4, 2);
 INSERT INTO public.netres2dst VALUES (5, 2);
+INSERT INTO public.netres2dst VALUES (5, 26);
 
 
 --
@@ -475,11 +687,11 @@ INSERT INTO public.netres2src VALUES (1, 1);
 -- Data for Name: netresources; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.netresources VALUES (1, '10.10.10.10/24', NULL);
-INSERT INTO public.netresources VALUES (2, '10.10.0.0/8', NULL);
-INSERT INTO public.netresources VALUES (3, '10.10.10.10', 1);
-INSERT INTO public.netresources VALUES (4, '140.82.121.4', 1);
-INSERT INTO public.netresources VALUES (5, '140.82.0.0/8', 1);
+INSERT INTO public.netresources VALUES (1, NULL, NULL, NULL, '10.10.10.10/24', NULL);
+INSERT INTO public.netresources VALUES (2, NULL, NULL, NULL, '10.10.0.0/8', NULL);
+INSERT INTO public.netresources VALUES (3, NULL, NULL, NULL, '10.10.10.10', 1);
+INSERT INTO public.netresources VALUES (4, NULL, NULL, NULL, '140.82.121.4', 1);
+INSERT INTO public.netresources VALUES (5, NULL, NULL, NULL, '140.82.0.0/8', 1);
 
 
 --
@@ -487,41 +699,58 @@ INSERT INTO public.netresources VALUES (5, '140.82.0.0/8', 1);
 --
 
 INSERT INTO public.res2dst VALUES (5, 2);
+INSERT INTO public.res2dst VALUES (1, 26);
+INSERT INTO public.res2dst VALUES (5, 26);
 
 
 --
 -- Data for Name: res2src; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.res2src VALUES (1, 1);
+INSERT INTO public.res2src VALUES (26, 1);
+INSERT INTO public.res2src VALUES (26, 5);
+
+
+--
+-- Data for Name: res2tags; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
 
 
 --
 -- Data for Name: resources; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.resources VALUES (1, 'google.com', NULL, NULL);
-INSERT INTO public.resources VALUES (2, 'yandex.ru', NULL, NULL);
-INSERT INTO public.resources VALUES (3, 'bing.com', NULL, NULL);
-INSERT INTO public.resources VALUES (4, 'cloudflare.com', NULL, 1);
-INSERT INTO public.resources VALUES (5, 'github.com', 2, 2);
-INSERT INTO public.resources VALUES (6, 'gitlab.com', 2, 2);
+INSERT INTO public.resources VALUES (2, NULL, NULL, NULL, 'yandex.ru', NULL);
+INSERT INTO public.resources VALUES (3, NULL, NULL, NULL, 'bing.com', NULL);
+INSERT INTO public.resources VALUES (4, NULL, NULL, NULL, 'cloudflare.com', NULL);
+INSERT INTO public.resources VALUES (5, NULL, NULL, NULL, 'github.com', 2);
+INSERT INTO public.resources VALUES (6, NULL, NULL, NULL, 'gitlab.com', 2);
+INSERT INTO public.resources VALUES (1, NULL, '2023-12-07 21:07:21.780304+00', NULL, 'google.com', NULL);
 
 
 --
 -- Data for Name: rules; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.rules VALUES (1, 'rule1');
-INSERT INTO public.rules VALUES (2, 'rule2');
+INSERT INTO public.rules VALUES (1, NULL, NULL, NULL, 'rule1', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (2, NULL, NULL, NULL, 'rule2', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (3, '2023-12-05 22:24:36.844649+00', '2023-12-05 22:24:36.844649+00', NULL, 'testCreateRule', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (15, '2023-12-05 22:56:48.30802+00', '2023-12-05 22:56:48.30802+00', NULL, 'testCreateRule2', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (17, '2023-12-05 22:59:11.36899+00', '2023-12-05 22:59:11.36899+00', NULL, 'testCreateRule3', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (22, '2023-12-07 19:53:01.168905+00', '2023-12-07 21:02:12.779909+00', NULL, 'testCreateRule6', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (26, '2023-12-07 20:04:24.571526+00', '2023-12-13 21:31:34.285406+00', NULL, 'testCreateRule9', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (13, '2023-12-05 22:52:58.334143+00', '2023-12-07 21:11:06.462892+00', NULL, 'testCreateRule1', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (28, '2023-12-07 20:06:16.443056+00', '2023-12-09 19:07:41.102989+00', NULL, 'testCreateRule10', NULL, NULL, NULL);
+INSERT INTO public.rules VALUES (20, '2023-12-07 19:50:19.929907+00', '2023-12-09 19:08:17.071144+00', NULL, 'testCreateRule5', NULL, NULL, NULL);
 
 
 --
 -- Data for Name: tags; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.tags VALUES (1, 'runet');
-INSERT INTO public.tags VALUES (2, 'usa');
+INSERT INTO public.tags VALUES (1, NULL, NULL, NULL, 'runet');
+INSERT INTO public.tags VALUES (2, NULL, NULL, NULL, 'usa');
 
 
 --
@@ -530,61 +759,168 @@ INSERT INTO public.tags VALUES (2, 'usa');
 
 INSERT INTO public.tags2dst VALUES (2, 1);
 INSERT INTO public.tags2dst VALUES (2, 2);
+INSERT INTO public.tags2dst VALUES (1, 26);
+INSERT INTO public.tags2dst VALUES (2, 26);
 
 
 --
 -- Data for Name: tags2src; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-INSERT INTO public.tags2src VALUES (1, 1);
-INSERT INTO public.tags2src VALUES (1, 2);
+INSERT INTO public.tags2src VALUES (26, 1);
+INSERT INTO public.tags2src VALUES (26, 2);
 
 
 --
--- Name: id_resources_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+-- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.id_resources_seq', 1, false);
+INSERT INTO public.users VALUES (1, '2023-12-05 22:23:00.551942+00', '2023-12-05 22:23:00.551942+00', NULL, 'user1', '\x243261243130246865624e3733533548304e6e4d58484e46727771684f7477363672307a4c75544875796d676e344b54743574694d764c3250586336');
 
 
 --
--- Name: groups group_name_uniq_const; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: groups_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.groups_id_seq', 3, true);
+
+
+--
+-- Name: netgroups_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.netgroups_id_seq', 2, true);
+
+
+--
+-- Name: netresources_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.netresources_id_seq', 5, true);
+
+
+--
+-- Name: resources_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.resources_id_seq', 6, true);
+
+
+--
+-- Name: rules_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.rules_id_seq', 28, true);
+
+
+--
+-- Name: tags_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.tags_id_seq', 2, true);
+
+
+--
+-- Name: users_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.users_id_seq', 19, true);
+
+
+--
+-- Name: groups groups_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.groups
-    ADD CONSTRAINT group_name_uniq_const UNIQUE (name);
+    ADD CONSTRAINT groups_name_key UNIQUE (name);
 
 
 --
--- Name: groups group_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: groups groups_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.groups
-    ADD CONSTRAINT group_pk PRIMARY KEY (id);
+    ADD CONSTRAINT groups_pkey PRIMARY KEY (id);
 
 
 --
--- Name: netgroups netgroups_name_uniq_const; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: grp2dst grp2dst_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.grp2dst
+    ADD CONSTRAINT grp2dst_pkey PRIMARY KEY (groups_id, rules_id);
+
+
+--
+-- Name: grp2src grp2src_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.grp2src
+    ADD CONSTRAINT grp2src_pkey PRIMARY KEY (groups_id, rules_id);
+
+
+--
+-- Name: users idx_users_name; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT idx_users_name UNIQUE (name);
+
+
+--
+-- Name: netgroups netgroups_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.netgroups
-    ADD CONSTRAINT netgroups_name_uniq_const UNIQUE (name);
+    ADD CONSTRAINT netgroups_name_key UNIQUE (name);
 
 
 --
--- Name: netgroups netgroups_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: netgroups netgroups_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.netgroups
-    ADD CONSTRAINT netgroups_pk PRIMARY KEY (id);
+    ADD CONSTRAINT netgroups_pkey PRIMARY KEY (id);
 
 
 --
--- Name: netresources netresources_name_uniq_const; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: netgrp2dst netgrp2dst_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netgrp2dst
+    ADD CONSTRAINT netgrp2dst_pkey PRIMARY KEY (netgroups_id, rules_id);
+
+
+--
+-- Name: netgrp2src netgrp2src_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netgrp2src
+    ADD CONSTRAINT netgrp2src_pkey PRIMARY KEY (netgroups_id, rules_id);
+
+
+--
+-- Name: netres2dst netres2dst_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netres2dst
+    ADD CONSTRAINT netres2dst_pkey PRIMARY KEY (netresources_id, rules_id);
+
+
+--
+-- Name: netres2src netres2src_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netres2src
+    ADD CONSTRAINT netres2src_pkey PRIMARY KEY (netresources_id, rules_id);
+
+
+--
+-- Name: netresources netresources_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.netresources
-    ADD CONSTRAINT netresources_name_uniq_const UNIQUE (name);
+    ADD CONSTRAINT netresources_name_key UNIQUE (name);
 
 
 --
@@ -596,11 +932,35 @@ ALTER TABLE ONLY public.netresources
 
 
 --
--- Name: resources resources_name_uniq_const; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: res2dst res2dst_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.res2dst
+    ADD CONSTRAINT res2dst_pkey PRIMARY KEY (resources_id, rules_id);
+
+
+--
+-- Name: res2src res2src_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.res2src
+    ADD CONSTRAINT res2src_pkey PRIMARY KEY (rules_id, resources_id);
+
+
+--
+-- Name: res2tags res2tags_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.res2tags
+    ADD CONSTRAINT res2tags_pkey PRIMARY KEY (resources_id, tags_id);
+
+
+--
+-- Name: resources resources_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.resources
-    ADD CONSTRAINT resources_name_uniq_const UNIQUE (name);
+    ADD CONSTRAINT resources_name_key UNIQUE (name);
 
 
 --
@@ -612,11 +972,11 @@ ALTER TABLE ONLY public.resources
 
 
 --
--- Name: rules rule_name_uniq_const; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: rules rules_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.rules
-    ADD CONSTRAINT rule_name_uniq_const UNIQUE (name);
+    ADD CONSTRAINT rules_name_key UNIQUE (name);
 
 
 --
@@ -628,219 +988,305 @@ ALTER TABLE ONLY public.rules
 
 
 --
--- Name: tags tags_name_uniq_const; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: tags2dst tags2dst_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tags2dst
+    ADD CONSTRAINT tags2dst_pkey PRIMARY KEY (tags_id, rules_id);
+
+
+--
+-- Name: tags2src tags2src_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tags2src
+    ADD CONSTRAINT tags2src_pkey PRIMARY KEY (rules_id, tags_id);
+
+
+--
+-- Name: tags tags_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tags
-    ADD CONSTRAINT tags_name_uniq_const UNIQUE (name);
+    ADD CONSTRAINT tags_name_key UNIQUE (name);
 
 
 --
--- Name: tags tags_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: tags tags_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tags
-    ADD CONSTRAINT tags_pk PRIMARY KEY (id);
+    ADD CONSTRAINT tags_pkey PRIMARY KEY (id);
 
 
 --
--- Name: grp2src groups_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.grp2src
-    ADD CONSTRAINT groups_fk FOREIGN KEY (grp_id) REFERENCES public.groups(id);
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
 
 
 --
--- Name: grp2dst groups_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: idx_groups_deleted_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_groups_deleted_at ON public.groups USING btree (deleted_at);
+
+
+--
+-- Name: idx_name; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE UNIQUE INDEX idx_name ON public.users USING btree (name);
+
+
+--
+-- Name: idx_netgroups_deleted_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_netgroups_deleted_at ON public.netgroups USING btree (deleted_at);
+
+
+--
+-- Name: idx_netresources_deleted_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_netresources_deleted_at ON public.netresources USING btree (deleted_at);
+
+
+--
+-- Name: idx_netresources_netgroup_id; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_netresources_netgroup_id ON public.netresources USING btree (netgroup_id);
+
+
+--
+-- Name: idx_resources_deleted_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_resources_deleted_at ON public.resources USING btree (deleted_at);
+
+
+--
+-- Name: idx_resources_group_id; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_resources_group_id ON public.resources USING btree (group_id);
+
+
+--
+-- Name: idx_rules_deleted_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_rules_deleted_at ON public.rules USING btree (deleted_at);
+
+
+--
+-- Name: idx_tags_deleted_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_tags_deleted_at ON public.tags USING btree (deleted_at);
+
+
+--
+-- Name: idx_users_deleted_at; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_users_deleted_at ON public.users USING btree (deleted_at);
+
+
+--
+-- Name: grp2dst fk_grp2dst_groups; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.grp2dst
-    ADD CONSTRAINT groups_fk FOREIGN KEY (grp_id) REFERENCES public.groups(id);
+    ADD CONSTRAINT fk_grp2dst_groups FOREIGN KEY (groups_id) REFERENCES public.groups(id);
 
 
 --
--- Name: grp2src_backup groups_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: grp2dst fk_grp2dst_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.grp2src_backup
-    ADD CONSTRAINT groups_fk FOREIGN KEY (grp_id) REFERENCES public.groups(id);
-
-
---
--- Name: netgrp2src net_groups_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.netgrp2src
-    ADD CONSTRAINT net_groups_fk FOREIGN KEY (netgrp_id) REFERENCES public.netgroups(id);
+ALTER TABLE ONLY public.grp2dst
+    ADD CONSTRAINT fk_grp2dst_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
 
 
 --
--- Name: netgrp2dst net_groups_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: grp2src fk_grp2src_groups; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.grp2src
+    ADD CONSTRAINT fk_grp2src_groups FOREIGN KEY (groups_id) REFERENCES public.groups(id);
+
+
+--
+-- Name: grp2src fk_grp2src_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.grp2src
+    ADD CONSTRAINT fk_grp2src_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
+
+
+--
+-- Name: netgrp2dst fk_netgrp2dst_netgroups; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.netgrp2dst
-    ADD CONSTRAINT net_groups_fk FOREIGN KEY (netgrp_id) REFERENCES public.netgroups(id);
+    ADD CONSTRAINT fk_netgrp2dst_netgroups FOREIGN KEY (netgroups_id) REFERENCES public.netgroups(id);
 
 
 --
--- Name: netres2src net_resources_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: netgrp2dst fk_netgrp2dst_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.netres2src
-    ADD CONSTRAINT net_resources_fk FOREIGN KEY (netres_id) REFERENCES public.netresources(id);
+ALTER TABLE ONLY public.netgrp2dst
+    ADD CONSTRAINT fk_netgrp2dst_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
 
 
 --
--- Name: netres2dst net_resources_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: netgrp2src fk_netgrp2src_netgroups; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netgrp2src
+    ADD CONSTRAINT fk_netgrp2src_netgroups FOREIGN KEY (netgroups_id) REFERENCES public.netgroups(id);
+
+
+--
+-- Name: netgrp2src fk_netgrp2src_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netgrp2src
+    ADD CONSTRAINT fk_netgrp2src_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
+
+
+--
+-- Name: netres2dst fk_netres2dst_netresources; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.netres2dst
-    ADD CONSTRAINT net_resources_fk FOREIGN KEY (netres_id) REFERENCES public.netresources(id);
+    ADD CONSTRAINT fk_netres2dst_netresources FOREIGN KEY (netresources_id) REFERENCES public.netresources(id);
 
 
 --
--- Name: netresources netresources_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: netres2dst fk_netres2dst_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netres2dst
+    ADD CONSTRAINT fk_netres2dst_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
+
+
+--
+-- Name: netres2src fk_netres2src_netresources; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netres2src
+    ADD CONSTRAINT fk_netres2src_netresources FOREIGN KEY (netresources_id) REFERENCES public.netresources(id);
+
+
+--
+-- Name: netres2src fk_netres2src_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.netres2src
+    ADD CONSTRAINT fk_netres2src_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
+
+
+--
+-- Name: netresources fk_netresources_netgroup; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.netresources
-    ADD CONSTRAINT netresources_fk FOREIGN KEY (netgroup_id) REFERENCES public.netgroups(id);
+    ADD CONSTRAINT fk_netresources_netgroup FOREIGN KEY (netgroup_id) REFERENCES public.netgroups(id);
 
 
 --
--- Name: res2src resources_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.res2src
-    ADD CONSTRAINT resources_fk FOREIGN KEY (res_id) REFERENCES public.resources(id);
-
-
---
--- Name: res2dst resources_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: res2dst fk_res2dst_resources; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.res2dst
-    ADD CONSTRAINT resources_fk FOREIGN KEY (res_id) REFERENCES public.resources(id);
+    ADD CONSTRAINT fk_res2dst_resources FOREIGN KEY (resources_id) REFERENCES public.resources(id);
 
 
 --
--- Name: resources resources_groups_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.resources
-    ADD CONSTRAINT resources_groups_fk FOREIGN KEY (group_id) REFERENCES public.groups(id);
-
-
---
--- Name: resources resources_tags_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.resources
-    ADD CONSTRAINT resources_tags_fk FOREIGN KEY (tags_id) REFERENCES public.tags(id);
-
-
---
--- Name: grp2src rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.grp2src
-    ADD CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES public.rules(id);
-
-
---
--- Name: grp2dst rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.grp2dst
-    ADD CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES public.rules(id);
-
-
---
--- Name: res2src rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.res2src
-    ADD CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES public.rules(id);
-
-
---
--- Name: res2dst rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: res2dst fk_res2dst_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.res2dst
-    ADD CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES public.rules(id);
+    ADD CONSTRAINT fk_res2dst_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
 
 
 --
--- Name: netgrp2src rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: res2src fk_res2src_resources; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.netgrp2src
-    ADD CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES public.rules(id);
-
-
---
--- Name: netgrp2dst rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.netgrp2dst
-    ADD CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES public.rules(id);
+ALTER TABLE ONLY public.res2src
+    ADD CONSTRAINT fk_res2src_resources FOREIGN KEY (resources_id) REFERENCES public.resources(id);
 
 
 --
--- Name: netres2src rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: res2src fk_res2src_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.netres2src
-    ADD CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES public.rules(id);
-
-
---
--- Name: netres2dst rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.netres2dst
-    ADD CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES public.rules(id);
+ALTER TABLE ONLY public.res2src
+    ADD CONSTRAINT fk_res2src_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
 
 
 --
--- Name: tags2src rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: res2tags fk_res2tags_resources; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.tags2src
-    ADD CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES public.rules(id);
-
-
---
--- Name: tags2dst rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.tags2dst
-    ADD CONSTRAINT rules_fk FOREIGN KEY (dst_id) REFERENCES public.rules(id);
+ALTER TABLE ONLY public.res2tags
+    ADD CONSTRAINT fk_res2tags_resources FOREIGN KEY (resources_id) REFERENCES public.resources(id);
 
 
 --
--- Name: grp2src_backup rules_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: res2tags fk_res2tags_tags; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.grp2src_backup
-    ADD CONSTRAINT rules_fk FOREIGN KEY (src_id) REFERENCES public.rules(id);
-
-
---
--- Name: tags2src tags_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.tags2src
-    ADD CONSTRAINT tags_fk FOREIGN KEY (tag_id) REFERENCES public.tags(id);
+ALTER TABLE ONLY public.res2tags
+    ADD CONSTRAINT fk_res2tags_tags FOREIGN KEY (tags_id) REFERENCES public.tags(id);
 
 
 --
--- Name: tags2dst tags_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: resources fk_resources_group; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.resources
+    ADD CONSTRAINT fk_resources_group FOREIGN KEY (group_id) REFERENCES public.groups(id);
+
+
+--
+-- Name: tags2dst fk_tags2dst_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.tags2dst
-    ADD CONSTRAINT tags_fk FOREIGN KEY (tag_id) REFERENCES public.tags(id);
+    ADD CONSTRAINT fk_tags2dst_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
+
+
+--
+-- Name: tags2dst fk_tags2dst_tags; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tags2dst
+    ADD CONSTRAINT fk_tags2dst_tags FOREIGN KEY (tags_id) REFERENCES public.tags(id);
+
+
+--
+-- Name: tags2src fk_tags2src_rules; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tags2src
+    ADD CONSTRAINT fk_tags2src_rules FOREIGN KEY (rules_id) REFERENCES public.rules(id);
+
+
+--
+-- Name: tags2src fk_tags2src_tags; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.tags2src
+    ADD CONSTRAINT fk_tags2src_tags FOREIGN KEY (tags_id) REFERENCES public.tags(id);
 
 
 --

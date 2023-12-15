@@ -2,14 +2,15 @@ package datasources
 
 import (
 	"github.com/9maf4you/firewall/databases"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
 type Groups struct {
 	gorm.Model
 	Name     string  `gorm:"unique;not null" json:"name"`
-	RulesSrc []Rules `gorm:"many2many:grp2src;"`
-	RulesDst []Rules `gorm:"many2many:grp2dst;"`
+	//Grp2src []Rules `gorm:"many2many:grp2src;"`
+	//Grp2dst []Rules `gorm:"many2many:grp2dst;"`
 }
 
 func (g *Groups) Create() (uint, error) {
@@ -44,6 +45,16 @@ func GroupsList() ([]Groups, error) {
 	return groups, result.Error
 }
 
+func FindGroupsByNames(groups []Groups) ([]Groups, error) {
+	var g []Groups
+	result := databases.PGDB.Debug().Find(&g, "name IN ?", getNamesFromGroups(groups))
+	return groups, result.Error
+}
+
 func init() {
-	databases.PGDB.AutoMigrate(&Groups{})
+	err := databases.PGDB.AutoMigrate(&Groups{})
+	if err != nil {
+		logrus.Fatal("Groups AutoMigrate error")
+		panic(err)
+	}
 }

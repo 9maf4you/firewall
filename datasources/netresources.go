@@ -2,6 +2,7 @@ package datasources
 
 import (
 	"github.com/9maf4you/firewall/databases"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
@@ -10,8 +11,6 @@ type Netresources struct {
 	Name       string    `gorm:"unique;type:inet;not null" json:"name"`
 	Netgroup   Netgroups `gorm:"foreignkey:NetgroupID" json:"-"`
 	NetgroupID int       `gorm:"index;default:NULL" json:"-"`
-	RulesSrc   []Rules   `gorm:"many2many:netres2src;" json:"-"`
-	RulesDst   []Rules   `gorm:"many2many:netres2dst;" json:"-"`
 }
 
 func (n *Netresources) Create() (uint, error) {
@@ -46,6 +45,21 @@ func NetresourcesList() ([]Netresources, error) {
 	result := databases.PGDB.Find(&netresources)
 	return netresources, result.Error
 }
+
+func FindNetResourcesByNames(netresources []Netresources) ([]Netresources, error) {
+	var result []Netresources
+	err := databases.PGDB.Debug().Find(&result, "name IN ?", getNamesFromNetResources(netresources)).Error
+	if err != nil {
+		logrus.Error("FindNetResourcesByNames error: ", err.Error())
+		return result, err
+	}
+	return result, nil
+}
+
 func init() {
-	databases.PGDB.AutoMigrate(&Netresources{})
+	err := databases.PGDB.AutoMigrate(&Netresources{})
+		if err != nil {
+		logrus.Fatal("Netresources AutoMigrate error")
+		panic(err)
+	}
 }

@@ -77,9 +77,21 @@ func AddResources2Group(group string, resources []string) error {
 	logrus.Infof("Resources %s added to group %s", resources, group)
 	return nil
 }
+
+
+func FindResourcesByNames(resources []Resources) ([]Resources, error) {
+	var r []Resources
+	err := databases.PGDB.Find(&r, "name IN ?", getNamesFromResources(resources))
+	if err.Error != nil {
+		logrus.Error("Method FindResourcesByNames for Resources error: ", err.Error)
+		return r, err.Error
+	}
+	return r, nil
+}
 func init() {
 	err := databases.PGDB.AutoMigrate(&Resources{})
-	if err != nil {
-		logrus.Error("AutoMigrate error for Resources", err)
+		if err != nil {
+		logrus.Fatal("Resources AutoMigrate error")
+		panic(err)
 	}
 }

@@ -2,6 +2,7 @@ package datasources
 
 import (
 	"github.com/9maf4you/firewall/databases"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
@@ -42,6 +43,20 @@ func NetgroupsList() ([]Netgroups, error) {
 	return netgroups, result.Error
 }
 
+func FindNetGroupsByNames(netgroups []Netgroups) ([]Netgroups, error) {
+	var ng []Netgroups
+	err := databases.PGDB.Find(&ng, "name IN ?", getNamesFromNetgroups(netgroups))
+	if err.Error != nil {
+		logrus.Error("Method FindNetGroupsByNames error: ", err.Error)
+		return ng, err.Error
+	}
+	return ng, nil
+}
+
 func init() {
-	databases.PGDB.AutoMigrate(&Netgroups{})
+	err := databases.PGDB.AutoMigrate(&Netgroups{})
+	if err != nil {
+		logrus.Fatal("Netgroups AutoMigrate error")
+		panic(err)
+	}
 }

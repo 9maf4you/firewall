@@ -37,6 +37,20 @@ func TagsList() ([]Tags, error) {
 	return tags, result.Error
 }
 
+func FindTagsByNames(tags []Tags) ([]Tags, error) {
+	var result []Tags
+	err := databases.PGDB.Debug().Find(&result, "name IN ?", getNamesFromTags(tags)).Error
+	if err != nil {
+		logrus.Error("FindTagsByNames error: ", err.Error())
+		return result, err
+	}
+	return result, nil
+}
+
 func init() {
-	databases.PGDB.AutoMigrate(&Tags{})
+	err := databases.PGDB.AutoMigrate(&Tags{})
+		if err != nil {
+		logrus.Fatal("Tags AutoMigrate error")
+		panic(err)
+	}
 }

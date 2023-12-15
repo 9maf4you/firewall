@@ -1,6 +1,7 @@
 package datasources
 
 import (
+	"errors"
 	"github.com/9maf4you/firewall/databases"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
@@ -32,94 +33,156 @@ type Rules struct {
 	Comment string `json:"comment"`
 }
 
-func (rule *Rules) Create() {
-	rule.Name = "testCreateRule9"
-	databases.PGDB.Where("name = ?", rule.Name).Find(&rule)
-
-	var resources []Resources
-	databases.PGDB.Where("name in ?", []string{"google.com", "github.com"}).Find(&resources)
-
-	var tags []Tags
-	databases.PGDB.Where("name in ?", []string{"runet", "usa"}).Find(&tags)
-
-	//SOURCE Makes association between rule and resources
-	errRes2src := databases.PGDB.Model(&rule).Association("Res2src").Append(&resources)
-	if errRes2src != nil {
-		logrus.Error("Res2src Method Add for Resources error: ", errRes2src)
-	} else {
-		logrus.Info("PASSED")
+func (rule *Rules) Create() error {
+	//Resources for Source
+	srcResResult, err := FindResourcesByNames(rule.Res2src)
+	if err != nil {
+		return err
 	}
 
-	//SOURCE Makes association between rule and tags
-	errTags2src := databases.PGDB.Model(&rule).Association("Tags2src").Append(&tags)
-	if errTags2src != nil {
-		logrus.Error("Tags2src Method Add for Resources error: ", errTags2src)
-	} else {
-		logrus.Info(" Tags2srcPASSED")
+	if len(srcResResult) != len(rule.Res2src) {
+		logrus.Error("One of resources does not exist")
+		return errors.New("One of resources does not exist")
 	}
 
-	// TODO do nothing if netresource does not exist
-	//SOURCE Makes association between rule and netresources
-	var netresources []Netresources
-	databases.PGDB.Where("name in ?", []string{"192.168.90.117/32"}).Find(&netresources)
-	logrus.Info(netresources)
-	errNetGrp2src := databases.PGDB.Model(&rule).Association("NetGrp2src").Append(&netresources)
-	if errNetGrp2src != nil {
-		logrus.Error("NetGrp2src Method Add for Resources error: ", errNetGrp2src)
-	} else {
-		logrus.Info("PASSED")
+	rule.Res2src = srcResResult
+
+
+	//Resources for Destination
+	dstResResult, err := FindResourcesByNames(rule.Res2dst)
+	if err != nil {
+		return err
 	}
 
-	//Destination Makes association between rule and resources
-	var dstResources []Resources
-	databases.PGDB.Where("name in ?", []string{"google.com", "github.com"}).Find(&dstResources)
-	errRes2dst := databases.PGDB.Model(&rule).Association("Res2dst").Append(&dstResources)
-	if errRes2dst != nil {
-		logrus.Error("Res2dst Method Add for Resources error: ", errRes2dst)
-	} else {
-		logrus.Info("res2dst PASSED")
+	if len(dstResResult) != len(rule.Res2dst) {
+		logrus.Error("One of resources does not exist")
+		return errors.New("one of resources does not exist")
 	}
 
-	//Destination Makes association between rule and tags
-	var dstTags []Tags
-	errFind := databases.PGDB.Where("name in ?", []string{"runet", "usa"}).Find(&dstTags)
-	if errFind.Error != nil {
-		logrus.Error("Tags2dst Method Add for Resources error: ", errFind.Error)
+	rule.Res2dst = dstResResult
+
+
+	//Netresources for Source
+	srcNetResResult, err := FindNetResourcesByNames(rule.NetRes2src)
+	if err != nil {
+		return err
 	}
 
-	errTags2dst := databases.PGDB.Model(&rule).Association("Tags2dst").Append(&dstTags)
-	if errTags2dst != nil {
-		logrus.Error("Tags2dst Method Add for Resources error: ", errTags2dst)
-	} else {
-		logrus.Info("tags2dst PASSED")
+	if len(srcNetResResult) != len(rule.NetRes2src) {
+		logrus.Error("One of netresources does not exist")
+		return errors.New("one of netresources does not exist")
+	}
+	rule.NetRes2src = srcNetResResult
+
+	//Netresources for Destination
+	dstNetResResult, err := FindNetResourcesByNames(rule.NetRes2dst)
+	if err != nil {
+		return err
 	}
 
-	//Destination Makes association between rule and netresources
-	var dstNetresources []Netresources
-	errFindNetRes := databases.PGDB.Where("name in ?", []string{"140.82.0.0/8"}).Find(&dstNetresources)
-	if errFindNetRes.Error != nil {
-		logrus.Error("NetGrp2dst Method Add for Resources error: ", errFindNetRes.Error)
-	}
-	errNetGrp2dst := databases.PGDB.Model(&rule).Association("NetRes2dst").Append(&dstNetresources)
-	if errNetGrp2dst != nil {
-		logrus.Error("NetGrp2dst Method Add for Resources error: ", errNetGrp2dst)
-	} else {
-		logrus.Info("netgrp2dst PASSED")
+	if len(dstNetResResult) != len(rule.NetRes2dst) {
+		logrus.Error("One of netresources does not exist")
+		return errors.New("one of netresources does not exist")
 	}
 
-	//SOURCE Makes association between rule and netgroups
-	var srcNetgroups []Netgroups
-	errFindNetGrp := databases.PGDB.Where("name in ?", []string{"cvs-networks"}).Find(&srcNetgroups)
-	if errFindNetGrp.Error != nil {
-		logrus.Error("NetGrp2dst Method Add for Resources error: ", errFindNetGrp.Error)
-	}
-	errNetGrp2src = databases.PGDB.Model(&rule).Association("NetGrp2src").Append(&srcNetgroups)
-	if errNetGrp2src != nil {
-		logrus.Error("NetGrp2dst Method Add for Resources error: ", errNetGrp2src)
-	} else {
-		logrus.Info("netgrp2dst PASSED")
+	rule.NetRes2dst = dstNetResResult
+
+
+	//Netgroups for Source
+	srcNetGrpResult, err := FindNetGroupsByNames(rule.NetGrp2src)
+	if err != nil {
+		return err
+
 	}
 
+	if len(srcNetGrpResult) != len(rule.NetGrp2src) {
+		logrus.Error("One of netgroups does not exist")
+		return errors.New("one of netgroups does not exist")
+	}
+	rule.NetGrp2src = srcNetGrpResult
+
+	//Netgroups for Destination
+	dstNetGrpResult, err := FindNetGroupsByNames(rule.NetGrp2dst)
+	if err != nil {
+		return err
+	}
+
+	if len(dstNetGrpResult) != len(rule.NetGrp2dst) {
+		logrus.Error("One of netgroups does not exist")
+		return errors.New("one of netgroups does not exist")
+	}
+
+	rule.NetGrp2dst = dstNetGrpResult
+
+	//Tags for Source
+	srcTagsResult, err := FindTagsByNames(rule.Tags2src)
+	if err != nil {
+		return err
+	}
+
+	if len(srcTagsResult) != len(rule.Tags2src) {
+		logrus.Error("One of tags does not exist")
+		return errors.New("one of tags does not exist")
+	}
+	rule.Tags2src = srcTagsResult
+
+	//Tags for Destination
+	dstTagsResult, err := FindTagsByNames(rule.Tags2dst)
+	if err != nil {
+		return err
+	}
+
+	if len(dstTagsResult) != len(rule.Tags2dst) {
+		logrus.Error("One of tags does not exist")
+		return errors.New("one of tags does not exist")
+	}
+
+	rule.Tags2dst = dstTagsResult
+
+	//Groups for Source
+	srcGrpResult, err := FindGroupsByNames(rule.Grp2src)
+	if err != nil {
+		return err
+	}
+
+	if len(srcGrpResult) != len(rule.Grp2src) {
+		logrus.Error("One of groups does not exist")
+		return errors.New("one of groups does not exist")
+	}
+	rule.Grp2src = srcGrpResult
+
+	//Groups for Destination
+	dstGrpResult, err := FindGroupsByNames(rule.Grp2dst)
+	if err != nil {
+		return err
+	}
+
+	if len(dstGrpResult) != len(rule.Grp2dst) {
+		logrus.Error("One of groups does not exist")
+		return errors.New("one of groups does not exist")
+	}
+
+	rule.Grp2dst = dstGrpResult
+
+
+
+	//Create rule first
+	if databases.PGDB.Create(&rule).Error != nil {
+		logrus.Error("Create rule error: ", databases.PGDB.Error)
+		return databases.PGDB.Error
+	}
+
+	databases.PGDB.Model(&rule).Association("Res2src").Append(&rule.Res2src)
+	databases.PGDB.Model(&rule).Association("Res2dst").Append(&rule.Res2dst)
+	databases.PGDB.Model(&rule).Association("NetRes2src").Append(&rule.NetRes2src)
+	databases.PGDB.Model(&rule).Association("NetRes2dst").Append(&rule.NetRes2dst)
+	databases.PGDB.Model(&rule).Association("NetGrp2src").Append(&rule.NetGrp2src)
+	databases.PGDB.Model(&rule).Association("NetGrp2dst").Append(&rule.NetGrp2dst)
+	databases.PGDB.Model(&rule).Association("Tags2src").Append(&rule.Tags2src)
+	databases.PGDB.Model(&rule).Association("Tags2dst").Append(&rule.Tags2dst)
+	databases.PGDB.Model(&rule).Association("Grp2src").Append(&rule.Grp2src)
+	databases.PGDB.Model(&rule).Association("Grp2dst").Append(&rule.Grp2dst)
+	return nil
 }
 
 func (rule *Rules) FindRules() (*Rules, error) {

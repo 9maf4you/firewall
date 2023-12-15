@@ -66,6 +66,10 @@ dbnew: kill
 	/usr/bin/docker rm yafdef > /dev/null || true
 	/usr/bin/docker run --name yafdef -e POSTGRES_PASSWORD=12345 -e POSTGRES_USER=postgres -p 5432:5432 -d postgres:12
 
+dbbackup:
+	pg_dumpall -h localhost -p 5432 -U postgres -c --inserts  -f misc/database/schema.sql #schema only
+	pg_dumpall -h localhost -p 5432 -U postgres -a --inserts  -f misc/database/content.sql #data only
+
 #Starts the dev db
 dbup:
 	/usr/bin/docker start yafdef
