@@ -26,10 +26,10 @@ type Rules struct {
 
 	Prot string  `json:"prot"`
 	Opt  string  `json:"opt"`
-	Port []int16 `gorm:"type:smallint[]" json:"port"`
+	//Port []int32 `gorm:"type:integer[]" json:"port"` // TODO errors here.
 	//Matchers string `json:"matchers"`// json with name key value
 
-	Name    string `gorm:"unique;not null" json:"name"`
+	Name    string `json:"name"`
 	Comment string `json:"comment"`
 }
 
@@ -167,10 +167,14 @@ func (rule *Rules) Create() error {
 
 
 	//Create rule first
-	if databases.PGDB.Create(&rule).Error != nil {
+
+	if databases.PGDB.Debug().Create(&rule).Error != nil {
 		logrus.Error("Create rule error: ", databases.PGDB.Error)
 		return databases.PGDB.Error
 	}
+
+
+
 
 	databases.PGDB.Model(&rule).Association("Res2src").Append(&rule.Res2src)
 	databases.PGDB.Model(&rule).Association("Res2dst").Append(&rule.Res2dst)
@@ -186,7 +190,7 @@ func (rule *Rules) Create() error {
 }
 
 func (rule *Rules) FindRules() (*Rules, error) {
-	result := databases.PGDB.Table("rules").
+	result := databases.PGDB.Debug().Table("rules").
 		Preload(clause.Associations).
 		Where("id = ?", rule.ID).First(&rule)
 

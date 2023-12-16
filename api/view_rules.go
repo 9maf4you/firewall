@@ -29,3 +29,25 @@ func GetRuleByID(c *fiber.Ctx) error {
 		return c.JSON(result)
 	}
 }
+
+func CreateRule(c *fiber.Ctx) error {
+	logrus.Info("CreateRule")
+	c.Accepts("application/json")
+
+	rule := new(datasources.Rules)
+	if err := c.BodyParser(rule); err != nil {
+		logrus.Error(err)
+		c.JSON(fiber.Map{"error": "Cannot parse JSON"})
+		return c.SendStatus(fiber.StatusBadRequest)
+	}
+
+
+	err := rule.Create()
+	if err != nil {
+		logrus.Error(err)
+		c.JSON(fiber.Map{"error": "ERROR"})
+		return c.SendStatus(fiber.StatusBadRequest)
+	} else {
+		return c.JSON(fiber.Map{"status": "success", "id": rule.ID})
+	}
+}

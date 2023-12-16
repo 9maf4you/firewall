@@ -49,6 +49,7 @@ test: kill clean
 	hurl tests/hurl/netgroups.hurl --test
 	hurl tests/hurl/netresources.hurl --test
 	hurl tests/hurl/tags.hurl --test
+	hurl tests/hurl/rules.hurl --test
 	@$(MAKE) kill
 	@$(MAKE) clean
 	@$(MAKE) allgood
