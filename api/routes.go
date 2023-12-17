@@ -71,6 +71,7 @@ func InitApp() *fiber.App {
 	//Rules
 	app.Get("/api/v1/rules/:id", GetRuleByID)
 	app.Post("/api/v1/rules/", CreateRule)
+	app.Delete("/api/v1/rules/:id", DeleteRule)
 
 	return app
 }

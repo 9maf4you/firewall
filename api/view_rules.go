@@ -51,3 +51,22 @@ func CreateRule(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "success", "id": rule.ID})
 	}
 }
+
+func DeleteRule(c *fiber.Ctx) error {
+	logrus.Info("DeleteRule")
+	rid, err := c.ParamsInt("id")
+	if err != nil {
+		logrus.Error(err)
+		c.JSON(fiber.Map{"error": "this is not an ID"})
+		return c.SendStatus(fiber.StatusNotFound)
+	} else {
+		err = datasources.DeleteRule(uint(rid))
+		if err != nil {
+			logrus.Error(err)
+			c.JSON(fiber.Map{"error": "Rule not found"})
+			return c.SendStatus(fiber.StatusNotFound)
+		} else {
+			return c.JSON(fiber.Map{"status": "success"})
+		}
+	}
+}

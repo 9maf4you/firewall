@@ -207,6 +207,17 @@ func (rule *Rules) FindRules() (*Rules, error) {
 	return rule, nil
 }
 
+
+func DeleteRule(id uint) error {
+	rule := Rules{}
+	rule.ID = id
+	result := databases.PGDB.Debug().Delete(&rule)
+	if result.Error != nil {
+		logrus.Error("Delete rule error: ", result.Error)
+		return result.Error
+	}
+	return nil
+}
 func init() {
 	err := databases.PGDB.AutoMigrate(&Rules{})
 	if err != nil {
