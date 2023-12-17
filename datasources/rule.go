@@ -10,6 +10,7 @@ import (
 
 type Rules struct {
 	gorm.Model
+	//Chain []TrafikKind `gorm:"many2many:rules2chains;"`
 	Target string `json:"target"`
 
 	Grp2src    []Groups       `gorm:"many2many:grp2src;"`
