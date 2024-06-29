@@ -44,6 +44,7 @@ test: kill clean
 	@$(MAKE) bsrule
 	#hurl tests/hurl/rules.hurl --test
 	#hurl tests/hurl/access.hurl --test
+	hurl tests/hurl/namespaces.hurl --test
 	hurl tests/hurl/groups.hurl --test
 	hurl tests/hurl/resources.hurl --test
 	hurl tests/hurl/netgroups.hurl --test

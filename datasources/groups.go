@@ -9,6 +9,8 @@ import (
 type Groups struct {
 	gorm.Model
 	Name     string  `gorm:"unique;not null" json:"name"`
+	NamespaceID  int `gorm:"unique;not null"`
+	Namespace Namespace
 	//Grp2src []Rules `gorm:"many2many:grp2src;"`
 	//Grp2dst []Rules `gorm:"many2many:grp2dst;"`
 }
