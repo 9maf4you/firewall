@@ -25,4 +25,4 @@ yaf
 /.idea/vcs.xml
 
 dist/
-./idea/
+.idea/*
