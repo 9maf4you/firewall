@@ -26,4 +26,8 @@ func init() {
 	if err != nil {
 		logrus.Fatal("Namespace Automigrate failed")
 	}
+	
+	ns := Namespace{Name: "default"}
+	id, err := ns.Create()
+	logrus.Info("default NS result: ID: %s err: %s", id, err)
 }

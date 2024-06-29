@@ -11,6 +11,8 @@ type Netresources struct {
 	Name       string    `gorm:"unique;type:inet;not null" json:"name"`
 	Netgroup   Netgroups `gorm:"foreignkey:NetgroupID" json:"-"`
 	NetgroupID int       `gorm:"index;default:NULL" json:"-"`
+	NamespaceID  int `gorm:"unique;default:1"`
+	Namespace Namespace
 }
 
 func (n *Netresources) Create() (uint, error) {

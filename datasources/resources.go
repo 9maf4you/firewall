@@ -12,6 +12,8 @@ type Resources struct {
 	Group    Groups  `gorm:"foreignkey:GroupID" json:"-"`
 	GroupID  int     `gorm:"index; default:NULL" json:"-"`
 	Tags     []Tags  `gorm:"many2many:res2tags;" json:"-"`
+	NamespaceID  int `gorm:"unique;default:1"`
+	Namespace Namespace
 }
 
 func (r Resources) Create() (uint, error) {
