@@ -9,6 +9,8 @@ import (
 type Netgroups struct {
 	gorm.Model `json:"-"`
 	Name     string  `gorm:"unique;not null" json:"name"`
+	NamespaceID  int `gorm:"unique;default:1"`
+	Namespace Namespace
 }
 
 func (n *Netgroups) Create() (uint, error) {

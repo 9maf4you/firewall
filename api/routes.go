@@ -73,5 +73,8 @@ func InitApp() *fiber.App {
 	app.Post("/api/v1/rules/", CreateRule)
 	app.Delete("/api/v1/rules/:id", DeleteRule)
 
+	//Namaspaces
+	app.Post("/api/v1/namespaces/", CreateNamespace)
+
 	return app
 }
